@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="color-scheme" content="dark">
+    <style>html,body{background:#0a0f1a;margin:0}</style>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Orçamento #{{ "%04d"|format(orcamento.id) }}</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles/tokens.css') }}">
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles/detalhe_orcamento.css') }}">
+</head>
+<body>
+
+{% macro brl(v) -%}
+R$ {{ ('{:,.2f}'.format(v or 0))|replace(',', '#')|replace('.', ',')|replace('#', '.') }}
+{%- endmacro %}
+
+<div class="container">
+
+    <header class="pagina-header">
+        <div>
+            <h1 class="titulo-pagina">
+                <i class="fa-solid fa-file-invoice"></i>
+                Orçamento #{{ "%04d"|format(orcamento.id) }}
+            </h1>
+            <p class="subtitulo">{{ orcamento.eventoTitulo or 'Sem título de evento' }}</p>
+        </div>
+        <a href="{{ url_for('contrato.cadastrar') }}" class="btn btn-secondary">
+            <i class="fa-solid fa-arrow-left"></i> Voltar à lista
+        </a>
+    </header>
+
+    <section class="card detalhe-grid">
+        <div class="detalhe-item">
+            <span class="detalhe-label"><i class="fa-solid fa-user"></i> Cliente</span>
+            <strong>{{ orcamento.cliente.nome }}</strong>
+        </div>
+        <div class="detalhe-item">
+            <span class="detalhe-label"><i class="fa-solid fa-calendar-day"></i> Data do evento</span>
+            <strong>{{ orcamento.dataEvento.strftime('%d/%m/%Y') if orcamento.dataEvento else '—' }}</strong>
+        </div>
+        <div class="detalhe-item">
+            <span class="detalhe-label"><i class="fa-solid fa-flag"></i> Status</span>
+            {% set st = (orcamento.status or 'pendente')|upper %}
+            {% if st == 'CONCLUIDO' %}
+                <span class="badge badge-success"><i class="fa-solid fa-circle-check"></i> Concluído</span>
+            {% elif st == 'INATIVO' %}
+                <span class="badge badge-secondary"><i class="fa-solid fa-circle-xmark"></i> Inativo</span>
+            {% else %}
+                <span class="badge badge-warning"><i class="fa-solid fa-clock"></i> Pendente</span>
+            {% endif %}
+        </div>
+        <div class="detalhe-item destaque">
+            <span class="detalhe-label"><i class="fa-solid fa-sack-dollar"></i> Valor total</span>
+            <strong class="detalhe-total">{{ brl(orcamento.valorTotal) }}</strong>
+        </div>
+    </section>
+
+    <section class="card card-flush">
+        <header class="card-head">
+            <h2><i class="fa-solid fa-receipt"></i> Itens</h2>
+        </header>
+
+        <div class="tabela-scroll">
+            <table class="tabela-principal">
+                <thead>
+                    <tr>
+                        <th>Serviço</th>
+                        <th>Variação</th>
+                        <th class="text-center">Qtd</th>
+                        <th class="text-end">Unitário</th>
+                        <th class="text-end">Subtotal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for it in itens %}
+                    <tr>
+                        <td><strong>{{ it.servico.nome }}</strong></td>
+                        <td class="text-muted">{{ it.descricaoCustomizada or '—' }}</td>
+                        <td class="text-center">{{ it.quantidade }}</td>
+                        <td class="text-end">{{ brl(it.valorUnitario) }}</td>
+                        <td class="text-end valor">{{ brl(it.valorSubtotal) }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5" class="empty-message">Nenhum item neste orçamento.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr class="linha-total">
+                        <td colspan="4" class="text-end"><strong>Total</strong></td>
+                        <td class="text-end valor"><strong>{{ brl(orcamento.valorTotal) }}</strong></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </section>
+
+</div>
+</body>
+</html>

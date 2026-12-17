@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="color-scheme" content="dark">
+    <style>html,body{background:#0a0f1a;margin:0}</style>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerenciamento de Serviços</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles/tokens.css') }}">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles/cadastro_servico.css') }}">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+</head>
+<body>
+
+<div class="container">
+
+    <div class="tabs-nav">
+        <button class="tab-btn active" onclick="switchTab('lista')">
+            <i class="fa-solid fa-list"></i> Serviços Cadastrados
+        </button>
+        <button class="tab-btn" onclick="switchTab('cadastro')">
+            <i class="fa-solid fa-plus"></i>
+            <span id="form-titulo-aba">Novo Serviço</span>
+        </button>
+    </div>
+
+    <div id="tab-lista" class="tab-content active">
+        <div class="card">
+            <table class="tabela-principal">
+                <thead>
+                    <tr>
+                        <th>Nome do Serviço</th>
+                        <th>Descrição</th>
+                        <th class="text-center">Personalização</th>
+                        <th class="text-center">Faixas de Preço</th>
+                        <th class="text-center col-acoes">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in servicos %}
+                    <tr class="linha-servico-header" onclick="toggleFaixas('{{ s.id }}')">
+                        <td>
+                            <i id="seta-{{ s.id }}" class="fa-solid fa-chevron-right icone-seta"></i>
+                            <strong>{{ s.nome }}</strong>
+                        </td>
+                        <td class="text-muted">{{ s.descricao or '—' }}</td>
+                        <td class="text-center">
+                            {% if s.permitePersonalizacao %}
+                                <span class="badge badge-success">Sim</span>
+                            {% else %}
+                                <span class="badge badge-secondary">Não</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-center">
+                            <span class="badge badge-primary">
+                                <i class="fa-solid fa-layer-group"></i>
+                                {{ s.precos|length }} faixa(s)
+                            </span>
+                        </td>
+                        <td class="text-center acoes" onclick="event.stopPropagation();">
+                            <button type="button"
+                                    class="btn-action edit"
+                                    onclick="editarServico('{{ s.id }}')"
+                                    title="Editar">
+                                <i class="fa-solid fa-pen"></i>
+                            </button>
+                            <button type="button"
+                                    class="btn-action delete"
+                                    onclick="desativarServico('{{ s.id }}')"
+                                    title="Desativar">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+
+                    <tr id="faixas-{{ s.id }}" class="linha-faixas oculta">
+                        <td colspan="5" class="td-detalhes">
+                            <div class="subtabela-container">
+                                <table class="tabela-subdetalhes">
+                                    <thead>
+                                        <tr>
+                                            <th class="d-none"></th>
+                                            <th>Descrição / Variação</th>
+                                            <th class="text-center">Mín. Crianças</th>
+                                            <th class="text-center">Máx. Crianças</th>
+                                            <th class="text-center">Limite Unid.</th>
+                                            <th class="text-center">Horas Inclusas</th>
+                                            <th class="text-center">Valor (R$)</th>
+                                            <th class="text-center col-acoes">Ação</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for f in s.precos %}
+                                        <tr>
+                                            <td>{{ f.descricaoVariacao or 'Padrão' }}</td>
+                                            <td class="text-center">{{ f.qtdCriancasMin if f.qtdCriancasMin is not none else '—' }}</td>
+                                            <td class="text-center">{{ f.qtdCriancasMax if f.qtdCriancasMax is not none else '—' }}</td>
+                                            <td class="text-center">{{ f.limiteUnidades if f.limiteUnidades is not none else '—' }}</td>
+                                            <td class="text-center">{{ f.horasDuracao if f.horasDuracao is not none else '—' }} hrs</td>
+                                            <td class="text-end valor">R$ {{ "%.2f"|format(f.valor)|replace('.', ',') }}</td>
+                                        </tr>
+                                        {% else %}
+                                        <tr>
+                                            <td colspan="6" class="empty-message">
+                                                Nenhuma faixa de preço cadastrada para este serviço.
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5" class="empty-message">Nenhum serviço cadastrado.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="tab-cadastro" class="tab-content">
+        <div class="card">
+            <h3 id="form-titulo" class="titulo-form">Cadastrar Novo Serviço</h3>
+
+            <form id="form-servico" action="{{ url_for('servico.cadastrar') }}" method="POST">
+                <input type="hidden" id="servico_id" name="servico_id" value="">
+
+                <div class="form-group">
+                    <label for="nome_servico">Nome do Serviço *</label>
+                    <input type="text" id="nome_servico" name="nome_servico"
+                           class="form-control" required
+                           placeholder="Ex: Recreação Infantil Completa">
+                </div>
+
+                <div class="form-group">
+                    <label for="descricao_servico">Descrição</label>
+                    <textarea id="descricao_servico" name="descricao_servico"
+                              class="form-control" rows="3"
+                              placeholder="Detalhes das atividades do serviço..."></textarea>
+                </div>
+
+                <div class="form-group checkbox-group">
+                    <label>
+                        <input type="checkbox" id="permite_personalizacao"
+                               name="permite_personalizacao" value="1">
+                        <span>Permite Personalização pelo Cliente</span>
+                    </label>
+                </div>
+
+                <div class="form-divisor"></div>
+
+                <h4 class="subtitulo">Faixas de Preço e Configurações</h4>
+                <p class="help-text">Cadastre ao menos uma variação de preço para este serviço.</p>
+
+                <div class="table-responsive">
+                    <table id="tabela-faixas" class="tabela-dinamica">
+                        <thead>
+                            <tr>
+                                <th class="d-none"></th>
+                                <th>Descrição / Variação</th>
+                                <th class="text-center">Mín. Crianças</th>
+                                <th class="text-center">Máx. Crianças</th>
+                                <th class="text-center">Limite Unid.</th>
+                                <th class="text-center">Horas Inclusas</th>
+                                <th class="text-center">Valor (R$)</th>
+                                <th class="text-center col-acoes">Ação</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        </tbody>
+                    </table>
+                </div>
+
+                <button type="button" class="btn-secondary" onclick="adicionarFaixa()">
+                    <i class="fa-solid fa-plus"></i> Adicionar Faixa
+                </button>
+
+                <div class="form-actions">
+                    <button type="submit" id="btn-submit" class="btn-primary">
+                        Salvar Serviço
+                    </button>
+                    <button type="button" id="btn-cancelar"
+                            class="btn-cancel d-none"
+                            onclick="limparFormularioServico()">
+                        Cancelar Edição
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</div>
+
+<script src="{{ url_for('static', filename='javascript/csrf.js') }}"></script>
+
+<script src="{{ url_for('static', filename='javascript/cadastro_servico.js') }}"></script>
+</body>
+</html>

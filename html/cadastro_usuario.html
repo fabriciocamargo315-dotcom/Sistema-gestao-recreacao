@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="color-scheme" content="dark">
+    <style>html,body{background:#0a0f1a;margin:0}</style>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Empresa Exemplo - Gestão de Clientes</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles/tokens.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles/cadastro_usuario.css') }}">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+</head>
+<body>
+
+<main class="container-frame">
+
+    <div class="submenu-tabs">
+        <button class="tab-btn active" onclick="openTab(event, 'tab-lista')">
+            <i class="fas fa-users"></i> Lista de Clientes
+        </button>
+        <button class="tab-btn" onclick="openTab(event, 'tab-cadastro')">
+            <i class="fas fa-user-plus"></i> Novo Cadastro
+        </button>
+    </div>
+
+    <div id="tab-lista" class="tab-content active">
+        <h1 class="titulo">Clientes Cadastrados</h1>
+
+        <div class="table-container">
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>Nome / Razão Social</th>
+                        <th>E-mail</th>
+                        <th>Telefone</th>
+                        <th>Documento</th>
+                        <th>Tipo</th>
+                        <th class="col-acoes">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for cliente in clientes %}
+                    <tr>
+                        <td>{{ cliente.nome }}</td>
+                        <td>{{ cliente.email }}</td>
+                        <td>{{ cliente.telefone or '—' }}</td>
+                        <td>{{ cliente.documento or '—' }}</td>
+                        <td>
+                            <span class="badge badge-info">
+                                {{ cliente.tipoCliente or 'PF' }}
+                            </span>
+                        </td>
+                        <td class="acoes">
+                            <button type="button"
+                                    class="btn-action edit"
+                                    title="Editar"
+                                    data-id="{{ cliente.id }}"
+                                    data-nome="{{ cliente.nome }}"
+                                    data-email="{{ cliente.email }}"
+                                    data-telefone="{{ cliente.telefone or '' }}"
+                                    data-documento="{{ cliente.documento or '' }}"
+                                    data-tipo="{{ cliente.tipoCliente or 'PF' }}"
+                                    onclick="carregarClienteParaEdicao(this)">
+                                <i class="fas fa-edit"></i>
+                            </button>
+
+                            <form action="{{ url_for('cliente.excluir', cliente_id=cliente.id) }}"
+                                  method="POST"
+                                  class="form-inline"
+                                  onsubmit="return confirm('Deseja realmente excluir este cliente?');">
+                                <button type="submit" class="btn-action delete" title="Excluir">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="empty-message">
+                            Nenhum cliente cadastrado no sistema.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="tab-cadastro" class="tab-content">
+        <h1 class="titulo" id="titulo-form">Cadastro de Cliente</h1>
+
+        <form class="form-usuario"
+              action="{{ url_for('cliente.cadastrar') }}"
+              method="POST"
+              id="form-cliente"
+              onsubmit="return validarFormularioCliente(event)">
+
+            <input type="hidden" id="txt_id" name="id" value="">
+
+            <div class="campo-group">
+                <label for="txt_nome">Nome Completo / Razão Social</label>
+                <input type="text" id="txt_nome" name="nome"
+                       placeholder="Digite o nome completo"
+                       maxlength="150"
+                       required>
+            </div>
+
+            <div class="campo-group">
+                <label for="txt_email">E-mail</label>
+                <input type="email" id="txt_email" name="email"
+                       placeholder="exemplo@email.com"
+                       maxlength="150"
+                       required>
+            </div>
+
+            <div class="campo-group">
+                <label for="txt_telefone">
+                    Telefone
+                    <span class="label-hint">(DDD + 8 ou 9 dígitos)</span>
+                </label>
+                <input type="text"
+                       id="txt_telefone"
+                       name="telefone"
+                       placeholder="(00) 00000-0000"
+                       maxlength="15"
+                       inputmode="numeric"
+                       autocomplete="off">
+                <small class="campo-erro" id="erro-telefone"></small>
+            </div>
+
+            <div class="campo-group">
+                <label for="txt_documento">
+                    Documento (CPF/CNPJ)
+                    <span class="label-hint">(11 ou 14 dígitos)</span>
+                </label>
+                <input type="text"
+                       id="txt_documento"
+                       name="documento"
+                       placeholder="CPF ou CNPJ"
+                       maxlength="18"
+                       inputmode="numeric"
+                       autocomplete="off">
+                <small class="campo-erro" id="erro-documento"></small>
+            </div>
+
+            <div class="campo-group">
+                <label for="select_tipo">Tipo de Cliente</label>
+                <select id="select_tipo" name="tipo" required>
+                    <option value="" disabled selected>Selecione o tipo</option>
+                    <option value="PF">Pessoa Física</option>
+                    <option value="PJ">Pessoa Jurídica</option>
+                </select>
+            </div>
+
+            <div class="form-botoes">
+                <button type="submit" class="btn-salvar" id="btn-submit">
+                    Salvar Cliente
+                </button>
+                <button type="button" class="btn-cancelar d-none"
+                        id="btn-cancelar" onclick="limparFormulario()">
+                    Cancelar Edição
+                </button>
+            </div>
+        </form>
+    </div>
+
+</main>
+
+<script src="{{ url_for('static', filename='javascript/csrf.js') }}"></script>
+
+<script src="{{ url_for('static', filename='javascript/cadastro_usuario.js') }}"></script>
+</body>
+</html>

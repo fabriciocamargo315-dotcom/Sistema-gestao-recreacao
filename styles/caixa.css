@@ -1,0 +1,210 @@
+
+
+/* ---------- Resumo (3 colunas) ---------- */
+.resumo-financeiro { grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 780px) { .resumo-financeiro { grid-template-columns: 1fr; } }
+
+/* ---------- Formulário de lançamento ---------- */
+#tab-lancamentos .card { max-width: 860px; padding: 28px; }
+
+.form-group { margin-bottom: 20px; }
+
+.campo-descricao textarea {
+    width: 100%;
+    min-height: 110px;
+    padding: 12px 14px;
+    resize: vertical;
+    background: var(--bg-muted);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    color: var(--text-main);
+    font-size: 0.95rem;
+    line-height: 1.55;
+    transition: var(--transition-fast);
+}
+
+.campo-descricao textarea:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px var(--primary-light);
+    outline: none;
+    background: var(--bg-surface);
+}
+
+.campo-descricao textarea::placeholder { color: rgba(148, 163, 184, 0.5); }
+
+.contador-descricao {
+    display: block;
+    margin-top: 4px;
+    font-size: 0.75rem;
+    text-align: right;
+    color: var(--text-muted);
+}
+
+/* Quebra de contrato (visual neutro, sem destaque em vermelho) */
+.alerta-quebra {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+    padding: 12px 14px;
+    background: var(--bg-muted);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    transition: var(--transition-fast);
+}
+
+.alerta-quebra input { width: 18px; height: 18px; flex-shrink: 0; cursor: pointer; accent-color: var(--primary-color); }
+
+.alerta-quebra label {
+    margin: 0;
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    cursor: pointer;
+}
+
+/* Desabilitado (sem contrato selecionado) */
+.alerta-quebra:has(input:disabled) { opacity: 0.5; }
+.alerta-quebra input:disabled,
+.alerta-quebra input:disabled + label { cursor: not-allowed; }
+
+/* Resumo do lançamento */
+.resumo-lancamento {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 20px 0;
+    padding: 16px 20px;
+    background: var(--primary-light);
+    border: 1px solid var(--border-primary);
+    border-radius: var(--radius-md);
+}
+
+.resumo-lanc-label { font-size: 0.9rem; color: var(--text-muted); }
+.resumo-lanc-valor { font-size: 1.5rem; font-weight: 700; color: var(--primary-text); font-variant-numeric: tabular-nums; }
+
+/* Saldo do contrato */
+.info-saldo {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 12px;
+    padding: 14px 16px;
+    background: var(--bg-muted);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+}
+
+.info-saldo-linha {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+}
+
+.info-saldo-linha strong { font-weight: 600; color: var(--text-main); font-variant-numeric: tabular-nums; }
+
+.info-saldo-linha.destaque {
+    margin-top: 4px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--border-primary);
+    font-weight: 600;
+    color: var(--primary-text);
+}
+
+.info-saldo-linha.destaque strong { font-size: 1.1rem; color: var(--primary-text); }
+.info-saldo-linha.zerado strong { color: var(--success-color); }
+
+/* ---------- Filtros ---------- */
+.filtros-card { margin-bottom: 16px; }
+.filtros-grid { grid-template-columns: 2fr 1fr 1fr 1fr 1fr auto; }
+@media (max-width: 1000px) { .filtros-grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 520px)  { .filtros-grid { grid-template-columns: 1fr; } }
+
+/* ---------- Tabela de movimentações ---------- */
+.tabela-mov th,
+.tabela-mov td { padding: 14px 14px; }
+
+.tabela-mov .col-id     { width: 70px; }
+.tabela-mov .col-data   { width: 110px; }
+.tabela-mov .col-tipo   { width: 120px; }
+.tabela-mov .col-pessoa { width: 180px; }
+.tabela-mov .col-evento { width: 180px; }
+.tabela-mov .col-forma  { width: 120px; }
+.tabela-mov .col-valor  { width: 140px; }
+.tabela-mov .col-acoes  { width: 80px; }
+
+/* Faixa à esquerda: verde = entrada, vermelho = saída */
+.linha-mov td:first-child { box-shadow: inset 3px 0 0 transparent; }
+.linha-mov[data-tipo="ENTRADA"] td:first-child { box-shadow: inset 3px 0 0 var(--success-color); }
+.linha-mov[data-tipo="SAIDA"]   td:first-child { box-shadow: inset 3px 0 0 var(--danger-color); }
+
+.linha-mov .valor { font-size: 1rem; }
+
+.badge-quebra { display: flex; width: fit-content; margin-top: 4px; }
+
+.forma-pgto {
+    display: inline-block;
+    padding: 4px 10px;
+    background: rgba(148, 163, 184, 0.12);
+    border-radius: var(--radius-pill);
+    color: var(--text-muted);
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}
+
+.link-contrato {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    background: var(--primary-light);
+    border-radius: var(--radius-sm);
+    color: var(--primary-text);
+    font-size: 0.78rem;
+    font-weight: 500;
+    transition: var(--transition-fast);
+}
+.link-contrato:hover { background: rgba(var(--primary-rgb), 0.28); color: var(--text-strong); }
+
+/* No caixa, "Entrada" (success) é verde — não rosa de "Ativo" */
+.badge-success {
+    background: var(--success-light);
+    color: var(--success-color);
+    border-color: rgba(var(--success-rgb), 0.30);
+}
+
+@media (max-width: 900px) {
+    .tabela-mov { min-width: 960px; }
+}
+
+/* =============================================================
+   RESPONSIVIDADE
+   ============================================================= */
+@media (max-width: 900px) {
+    /* a tabela tem min-width: precisa rolar na lateral em qualquer largura */
+    .table-container,
+    .card-flush,
+    .tabela-scroll { overflow-x: auto; }
+}
+
+@media (max-width: 600px) {
+    #tab-lancamentos .card { padding: 16px; }
+
+    .resumo-lancamento {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+        padding: 14px 16px;
+    }
+    .resumo-lanc-valor { font-size: 1.3rem; }
+
+    .info-saldo { padding: 12px; }
+    .info-saldo-linha { gap: 8px; font-size: 0.84rem; }
+
+    .alerta-quebra { align-items: flex-start; }
+    .filtros-card { padding: 14px; }
+}

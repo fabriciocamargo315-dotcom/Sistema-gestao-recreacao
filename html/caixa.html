@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="color-scheme" content="dark">
+    <style>html,body{background:#0a0f1a;margin:0}</style>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Caixa — Empresa Exemplo</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles/tokens.css') }}">
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles/caixa.css') }}">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+</head>
+<body>
+
+{% macro brl(v) -%}
+R$ {{ ('{:,.2f}'.format(v or 0))|replace(',', '#')|replace('.', ',')|replace('#', '.') }}
+{%- endmacro %}
+
+<div class="container">
+
+    <header class="pagina-header">
+        <div>
+            <h1 class="titulo-pagina">
+                <i class="fa-solid fa-cash-register"></i> Caixa
+            </h1>
+            <p class="subtitulo">Controle de entradas e saídas financeiras</p>
+        </div>
+    </header>
+
+    <section class="resumo-financeiro">
+
+        <div class="resumo-card resumo-entrada">
+            <div class="resumo-icone">
+                <i class="fa-solid fa-arrow-trend-up"></i>
+            </div>
+            <div class="resumo-info">
+                <div class="resumo-label">Entradas</div>
+                <div class="resumo-valor" id="total-entradas">
+                    {{ brl(totais.entradas) }}
+                </div>
+                <div class="resumo-qtd" id="qtd-entradas">
+                    {{ totais.qtd_entradas }} lançamento{{ 's' if totais.qtd_entradas != 1 else '' }}
+                </div>
+            </div>
+        </div>
+
+        <div class="resumo-card resumo-saida">
+            <div class="resumo-icone">
+                <i class="fa-solid fa-arrow-trend-down"></i>
+            </div>
+            <div class="resumo-info">
+                <div class="resumo-label">Saídas</div>
+                <div class="resumo-valor" id="total-saidas">
+                    {{ brl(totais.saidas) }}
+                </div>
+                <div class="resumo-qtd" id="qtd-saidas">
+                    {{ totais.qtd_saidas }} lançamento{{ 's' if totais.qtd_saidas != 1 else '' }}
+                </div>
+            </div>
+        </div>
+
+        <div class="resumo-card resumo-saldo {% if totais.saldo >= 0 %}positivo{% else %}negativo{% endif %}"
+             id="card-saldo">
+            <div class="resumo-icone">
+                <i class="fa-solid fa-scale-balanced"></i>
+            </div>
+            <div class="resumo-info">
+                <div class="resumo-label">Saldo Total</div>
+                <div class="resumo-valor" id="total-saldo">
+                    {{ brl(totais.saldo) }}
+                </div>
+                <div class="resumo-qtd">Entradas − Saídas</div>
+            </div>
+        </div>
+
+    </section>
+
+    <div class="tabs-nav">
+        <button type="button" class="tab-btn active" data-tab="lancamentos">
+            <i class="fa-solid fa-plus-circle"></i> Lançamentos
+        </button>
+        <button type="button" class="tab-btn" data-tab="movimentacao">
+            <i class="fa-solid fa-list"></i> Movimentação
+        </button>
+    </div>
+
+    <div id="tab-lancamentos" class="tab-content active">
+        <section class="card">
+
+            <h2 class="tab-titulo">
+                <i class="fa-solid fa-pen-to-square"></i> Novo Lançamento
+            </h2>
+
+            <form id="form-lancamento" onsubmit="salvarLancamento(event)">
+
+                <div class="form-group">
+                    <label>Tipo de Lançamento <span class="obrigatorio">*</span></label>
+                    <div class="tipo-toggle">
+                        <label class="tipo-opcao entrada">
+                            <input type="radio" name="tipo" value="ENTRADA" checked>
+                            <span>
+                                <i class="fa-solid fa-circle-plus"></i>
+                                Positivo (Entrada)
+                            </span>
+                        </label>
+                        <label class="tipo-opcao saida">
+                            <input type="radio" name="tipo" value="SAIDA">
+                            <span>
+                                <i class="fa-solid fa-circle-minus"></i>
+                                Negativo (Saída)
+                            </span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-grid">
+
+                    <div class="form-secao">Vínculo</div>
+
+                    <div class="campo col-full" id="campo-contrato">
+                        <label for="orcamentoId">
+                            Contrato Vinculado <span class="opcional">(opcional)</span>
+                        </label>
+                        <select id="orcamentoId" name="orcamentoId" class="form-control">
+                            <option value="">Sem vínculo (lançamento avulso)</option>
+                            {% for o in orcamentos %}
+                            <option value="{{ o.id }}"
+                                    data-total="{{ o.valorTotal }}"
+                                    data-lancado="{{ o.totalLancado }}"
+                                    data-falta="{{ o.falta }}">
+                                #{{ "%04d"|format(o.id) }} — {{ o.cliente }}
+                                {% if o.titulo != '—' %}({{ o.titulo }}){% endif %}
+                                — Total {{ brl(o.valorTotal) }}
+                                {% if o.totalLancado > 0 %}
+                                    (falta {{ brl(o.falta) }})
+                                {% endif %}
+                            </option>
+                            {% endfor %}
+                        </select>
+                        <small class="help-text">
+                            Deixe sem vínculo para lançamentos avulsos. Apenas contratos gerados e pendentes aceitam vínculo.
+                        </small>
+
+                        <div class="alerta-quebra">
+                            <input type="checkbox" id="isQuebraContrato" name="isQuebraContrato" disabled>
+                            <label for="isQuebraContrato">
+                                Marcar como Quebra de Contrato (Retenção de Sinal/Multa)
+                            </label>
+                        </div>
+
+                        <div class="info-saldo d-none" id="info-saldo">
+                            <div class="info-saldo-linha">
+                                <span>Valor total do contrato:</span>
+                                <strong id="info-total">R$ 0,00</strong>
+                            </div>
+                            <div class="info-saldo-linha">
+                                <span>Já lançado:</span>
+                                <strong id="info-lancado">R$ 0,00</strong>
+                            </div>
+                            <div class="info-saldo-linha destaque">
+                                <span>Falta lançar:</span>
+                                <strong id="info-falta">R$ 0,00</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="campo col-full campo-oculto" id="campo-ajudante">
+                        <label for="ajudanteId">
+                            Ajudante Vinculado (Opcional)
+                        </label>
+                        <select id="ajudanteId" name="ajudanteId" class="form-control">
+                            <option value="">Outro motivo...</option>
+                            {% for a in ajudantes %}
+                            <option value="{{ a.id }}">
+                                {{ a.nome }} {% if a.documento %}({{ a.documento }}){% endif %}
+                            </option>
+                            {% endfor %}
+                        </select>
+                        <small class="help-text">
+                            Selecione o ajudante caso este lançamento seja o pagamento dele.
+                        </small>
+                    </div>
+
+                    <div class="form-secao">Pagamento</div>
+
+                    <div class="campo col-1-2">
+                        <label for="formaPagamento">
+                            Forma de Pagamento <span class="obrigatorio">*</span>
+                        </label>
+                        <select id="formaPagamento" name="formaPagamento"
+                                class="form-control" required>
+                            <option value="">Selecione...</option>
+                            <option value="DINHEIRO">Dinheiro</option>
+                            <option value="PIX">PIX</option>
+                            <option value="CREDITO">Crédito</option>
+                        </select>
+                    </div>
+
+                    <div class="campo col-1-2">
+                        <label for="valor">
+                            Valor Unitário (R$) <span class="obrigatorio">*</span>
+                        </label>
+                        <input type="text"
+                               id="valor"
+                               name="valor"
+                               class="form-control"
+                               placeholder="0,00"
+                               required>
+                    </div>
+
+                    <div class="campo col-1-2">
+                        <label for="quantidade">
+                            Repetições <span class="obrigatorio">*</span>
+                        </label>
+                        <input type="number"
+                               id="quantidade"
+                               name="quantidade"
+                               class="form-control"
+                               value="1"
+                               min="1"
+                               max="999"
+                               required>
+                        <small class="help-text">
+                            N lançamentos idênticos serão criados.
+                        </small>
+                    </div>
+
+                    <div class="campo col-1-2">
+                        <label for="dataMovimentacao">
+                            Data do Lançamento <span class="obrigatorio">*</span>
+                        </label>
+                        <input type="date"
+                               id="dataMovimentacao"
+                               name="dataMovimentacao"
+                               class="form-control"
+                               required>
+                    </div>
+
+                    <div class="form-secao">Detalhes</div>
+
+                    <div class="campo col-full campo-descricao">
+                        <label for="descricao">
+                            Descrição <span class="opcional">(opcional)</span>
+                        </label>
+                        <textarea id="descricao"
+                                  name="descricao"
+                                  maxlength="255"
+                                  placeholder="Ex: Sinal do contrato #0042, pagamento de 3 ajudantes no evento da Maria, recebimento de boleto da prefeitura..."></textarea>
+                        <small class="contador-descricao">
+                            <span id="contador-descricao">0</span> / 255
+                        </small>
+                    </div>
+
+                </div>
+
+                <div class="resumo-lancamento" id="resumo-lancamento">
+                    <span class="resumo-lanc-label">Total do lançamento:</span>
+                    <span class="resumo-lanc-valor" id="preview-total">R$ 0,00</span>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button"
+                            class="btn btn-secondary"
+                            onclick="limparFormulario()">
+                        <i class="fa-solid fa-eraser"></i> Limpar
+                    </button>
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="fa-solid fa-check"></i> Lançar
+                    </button>
+                </div>
+
+            </form>
+        </section>
+    </div>
+
+    <div id="tab-movimentacao" class="tab-content">
+
+        <section class="card filtros-card">
+            <div class="filtros-grid">
+                <div class="campo">
+                    <label for="filtro-busca">Buscar</label>
+                    <input type="text"
+                           id="filtro-busca"
+                           class="form-control"
+                           placeholder="🔍 Descrição, cliente, evento, contrato, ajudante...">
+                </div>
+
+                <div class="campo">
+                    <label for="filtro-tipo">Tipo</label>
+                    <select id="filtro-tipo" class="form-control">
+                        <option value="">Todos</option>
+                        <option value="ENTRADA">Entradas</option>
+                        <option value="SAIDA">Saídas</option>
+                    </select>
+                </div>
+
+                <div class="campo">
+                    <label for="filtro-forma">Forma de Pagamento</label>
+                    <select id="filtro-forma" class="form-control">
+                        <option value="">Todas</option>
+                        <option value="DINHEIRO">Dinheiro</option>
+                        <option value="PIX">PIX</option>
+                        <option value="CREDITO">Crédito</option>
+                    </select>
+                </div>
+
+                <div class="campo">
+                    <label for="filtro-data-inicio">De</label>
+                    <input type="date" id="filtro-data-inicio" class="form-control">
+                </div>
+
+                <div class="campo">
+                    <label for="filtro-data-fim">Até</label>
+                    <input type="date" id="filtro-data-fim" class="form-control">
+                </div>
+
+                <div class="campo campo-botao">
+                    <button type="button"
+                            class="btn btn-secondary"
+                            onclick="limparFiltros()">
+                        <i class="fa-solid fa-eraser"></i> Limpar
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section class="card card-flush">
+            <header class="card-head">
+                <h2><i class="fa-solid fa-list"></i> Movimentações</h2>
+            </header>
+            <div class="tabela-scroll">
+            <table class="tabela-principal tabela-mov" id="tabela-movimentacoes">
+                <thead>
+                    <tr>
+                        <th class="col-id">#</th>
+                        <th class="text-center col-data">Data</th>
+                        <th class="col-tipo">Tipo</th>
+                        <th>Descrição</th>
+                        <th class="col-pessoa">Cliente / Ajudante</th>
+                        <th class="col-evento">Evento</th>
+                        <th class="col-forma">Forma Pgto.</th>
+                        <th class="text-end col-valor">Valor</th>
+                        <th class="text-center col-acoes">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for m in movimentacoes %}
+                    <tr class="linha-mov"
+                        data-id="{{ m.id }}"
+                        data-tipo="{{ m.tipo|upper }}"
+                        data-forma="{{ m.formaPagamento|upper }}"
+                        data-valor="{{ m.valor }}"
+                        data-orcamento-id="{{ m.orcamentoId or '' }}"
+                        data-ajudante-id="{{ m.ajudante.id if m.ajudante else '' }}"
+                        data-data="{{ m.dataMovimentacao.strftime('%Y-%m-%d') if m.dataMovimentacao else '' }}"
+                        data-busca="{{ (
+                            (m.descricao or '') ~ ' ' ~
+                            (m.orcamento.cliente.nome if m.orcamento and m.orcamento.cliente else '') ~ ' ' ~
+                            (m.orcamento.eventoTitulo if m.orcamento else '') ~ ' ' ~
+                            (m.ajudante.nome if m.ajudante else '') ~ ' ' ~
+                            (m.orcamentoId or '')
+                        )|lower }}">
+
+                        <td>
+                            <strong>#{{ "%04d"|format(m.id) }}</strong>
+                        </td>
+
+                        <td class="text-center">
+                            {{ m.dataMovimentacao.strftime('%d/%m/%Y') if m.dataMovimentacao else '—' }}
+                            <div class="text-muted text-xs">
+                                {{ m.dataMovimentacao.strftime('%H:%M') if m.dataMovimentacao else '' }}
+                            </div>
+                        </td>
+
+                        <td>
+                            {% if m.tipo|upper == 'ENTRADA' %}
+                                <span class="badge badge-success">
+                                    <i class="fa-solid fa-arrow-down"></i> Entrada
+                                </span>
+                                {% if m.isQuebraContrato %}
+                                    <span class="badge badge-danger badge-quebra" title="Quebra de Contrato">
+                                        <i class="fa-solid fa-ban"></i> Quebra
+                                    </span>
+                                {% endif %}
+                            {% else %}
+                                <span class="badge badge-danger">
+                                    <i class="fa-solid fa-arrow-up"></i> Saída
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {{ m.descricao or '—' }}
+                        </td>
+
+                        <td>
+                            {% if m.tipo|upper == 'ENTRADA' and m.orcamento and m.orcamento.cliente %}
+                                {{ m.orcamento.cliente.nome }}
+                                <div class="text-muted text-xs">
+                                    {{ m.orcamento.cliente.documento }}
+                                </div>
+                            {% elif m.tipo|upper == 'SAIDA' and m.ajudante %}
+                                {{ m.ajudante.nome }}
+                                {% if m.ajudante.documento %}
+                                <div class="text-muted text-xs">
+                                    {{ m.ajudante.documento }}
+                                </div>
+                                {% endif %}
+                            {% else %}
+                                <span class="text-muted">—</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if m.orcamento %}
+                                {{ m.orcamento.eventoTitulo or '—' }}
+                                {% if m.orcamento.eventoLocal %}
+                                    <div class="text-muted text-xs">
+                                        <i class="fa-solid fa-location-dot"></i> {{ m.orcamento.eventoLocal }}
+                                    </div>
+                                {% endif %}
+                            {% else %}
+                                <span class="text-muted">—</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <span class="forma-pgto">
+                                {{ m.formaPagamento|capitalize }}
+                            </span>
+                        </td>
+
+                        <td class="text-end valor {% if m.tipo|upper == 'ENTRADA' %}valor-entrada{% else %}valor-saida{% endif %}">
+                            {% if m.tipo|upper == 'ENTRADA' %}+{% else %}−{% endif %}
+                            {{ brl(m.valor) }}
+                        </td>
+
+                        <td class="text-center acoes" data-id="{{ m.id }}">
+                            <button type="button"
+                                    class="btn-action edit"
+                                    data-acao="editar"
+                                    title="Editar movimentação">
+                                <i class="fa-solid fa-pen"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="9" class="empty-message">
+                            Nenhuma movimentação registrada ainda.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            </div>
+        </section>
+    </div>
+
+</div>
+
+<div class="modal-overlay" id="modal-edit-mov">
+    <div class="modal">
+        <header class="modal-header">
+            <h3><i class="fa-solid fa-pen"></i> Editar Movimentação</h3>
+            <button type="button" class="modal-close"
+                    onclick="fecharModal('modal-edit-mov')">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </header>
+
+        <form id="form-edit-mov" onsubmit="salvarEdicao(event)">
+            <input type="hidden" id="edit-id" name="id">
+
+            <div class="modal-body">
+                <div class="form-grid">
+
+                    <div class="campo col-full">
+                        <label>Tipo <span class="obrigatorio">*</span></label>
+                        <div class="tipo-toggle">
+                            <label class="tipo-opcao entrada">
+                                <input type="radio" name="edit_tipo" value="ENTRADA">
+                                <span>
+                                    <i class="fa-solid fa-circle-plus"></i> Positivo
+                                </span>
+                            </label>
+                            <label class="tipo-opcao saida">
+                                <input type="radio" name="edit_tipo" value="SAIDA">
+                                <span>
+                                    <i class="fa-solid fa-circle-minus"></i> Negativo
+                                </span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="campo col-full" id="edit-campo-contrato">
+                        <label for="edit-orcamentoId">
+                            Contrato Vinculado <span class="opcional">(opcional)</span>
+                        </label>
+                        <select id="edit-orcamentoId" name="edit_orcamentoId"
+                                class="form-control">
+                            <option value="">Sem vínculo (avulso)</option>
+                            {% for o in orcamentos %}
+                            <option value="{{ o.id }}">
+                                #{{ "%04d"|format(o.id) }} — {{ o.cliente }}
+                                {% if o.titulo != '—' %}({{ o.titulo }}){% endif %}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="campo col-full campo-oculto" id="edit-campo-ajudante">
+                        <label for="edit-ajudanteId">Ajudante Vinculado</label>
+                        <select id="edit-ajudanteId" name="edit_ajudanteId" class="form-control">
+                            <option value="">Nenhum...</option>
+                            {% for a in ajudantes %}
+                            <option value="{{ a.id }}">
+                                {{ a.nome }} {% if a.documento %}({{ a.documento }}){% endif %}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="campo col-1-2">
+                        <label for="edit-formaPagamento">
+                            Forma de Pagamento <span class="obrigatorio">*</span>
+                        </label>
+                        <select id="edit-formaPagamento" name="edit_formaPagamento"
+                                class="form-control" required>
+                            <option value="DINHEIRO">Dinheiro</option>
+                            <option value="PIX">PIX</option>
+                            <option value="CREDITO">Crédito</option>
+                        </select>
+                    </div>
+
+                    <div class="campo col-1-2">
+                        <label for="edit-valor">
+                            Valor (R$) <span class="obrigatorio">*</span>
+                        </label>
+                        <input type="text" id="edit-valor" name="edit_valor"
+                               class="form-control" required>
+                    </div>
+
+                    <div class="campo col-1-2">
+                        <label for="edit-data">
+                            Data do Lançamento <span class="obrigatorio">*</span>
+                        </label>
+                        <input type="date" id="edit-data" name="edit_data"
+                               class="form-control" required>
+                    </div>
+
+                    <div class="campo col-full campo-descricao">
+                        <label for="edit-descricao">
+                            Descrição <span class="opcional">(opcional)</span>
+                        </label>
+                        <textarea id="edit-descricao"
+                                  name="edit_descricao"
+                                  maxlength="255"></textarea>
+                    </div>
+
+                </div>
+            </div>
+
+            <footer class="modal-footer">
+                <button type="button" class="btn btn-secondary"
+                        onclick="fecharModal('modal-edit-mov')">
+                    Cancelar
+                </button>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fa-solid fa-check"></i> Salvar Alterações
+                </button>
+            </footer>
+        </form>
+    </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="{{ url_for('static', filename='javascript/csrf.js') }}"></script>
+
+<script src="{{ url_for('static', filename='javascript/caixa.js') }}"></script>
+
+</body>
+</html>

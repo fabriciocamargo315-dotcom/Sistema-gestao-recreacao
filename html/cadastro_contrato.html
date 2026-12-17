@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="color-scheme" content="dark">
+    <style>html,body{background:#0a0f1a;margin:0}</style>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastro de Contratos</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles/tokens.css') }}">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='styles/cadastro_contrato.css') }}">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+</head>
+<body>
+
+{% macro brl(v) -%}
+R$ {{ ('{:,.2f}'.format(v or 0))|replace(',', '#')|replace('.', ',')|replace('#', '.') }}
+{%- endmacro %}
+
+<div class="container">
+
+    <header class="pagina-header">
+        <div>
+            <h1 class="titulo-pagina">
+                <i class="fa-solid fa-file-signature"></i>
+                Cadastro de Contratos
+            </h1>
+            <p class="subtitulo">
+                Controle de estado, geração de contratos e congelamento de dados
+            </p>
+        </div>
+        <a href="{{ url_for('orcamento.novo') }}"
+           class="btn btn-primary btn-lg">
+            <i class="fa-solid fa-plus"></i> Novo Orçamento
+        </a>
+    </header>
+
+    <section class="card filtros-card">
+        <div class="filtros-grid">
+            <div class="campo">
+                <label for="filtro-busca">Buscar</label>
+                <input type="text"
+                       id="filtro-busca"
+                       class="form-control"
+                       placeholder="🔍 Cliente, documento, evento, local, nº do orçamento...">
+            </div>
+
+            <div class="campo">
+                <label for="filtro-status">Status</label>
+                <select id="filtro-status" class="form-control">
+                    <option value="">Todos</option>
+                    <option value="CONCLUIDO">Concluído</option>
+                    <option value="PENDENTE">Pendente</option>
+                    <option value="INATIVO">Inativo</option>
+                </select>
+            </div>
+
+            <div class="campo">
+                <label for="filtro-data-inicio">De</label>
+                <input type="date" id="filtro-data-inicio" class="form-control">
+            </div>
+
+            <div class="campo">
+                <label for="filtro-data-fim">Até</label>
+                <input type="date" id="filtro-data-fim" class="form-control">
+            </div>
+
+            <div class="campo campo-botao">
+                <button type="button"
+                        class="btn btn-secondary"
+                        onclick="limparFiltros()">
+                    <i class="fa-solid fa-eraser"></i> Limpar
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <section class="estatisticas">
+        <div class="stat-card stat-ativo" data-filtro-status="CONCLUIDO" role="button" tabindex="0" title="Filtrar por concluídos">
+            <div class="stat-valor" id="stat-ativos">0</div>
+            <div class="stat-label">Concluídos</div>
+        </div>
+        <div class="stat-card stat-pendente" data-filtro-status="PENDENTE" role="button" tabindex="0" title="Filtrar por pendentes">
+            <div class="stat-valor" id="stat-pendentes">0</div>
+            <div class="stat-label">Pendentes</div>
+        </div>
+        <div class="stat-card stat-inativo" data-filtro-status="INATIVO" role="button" tabindex="0" title="Filtrar por inativos">
+            <div class="stat-valor" id="stat-inativos">0</div>
+            <div class="stat-label">Inativos</div>
+        </div>
+        <div class="stat-card stat-total" data-filtro-status="" role="button" tabindex="0" title="Filtrar por total">
+            <div class="stat-valor" id="stat-total">0</div>
+            <div class="stat-label">Total</div>
+        </div>
+    </section>
+
+    <section class="card card-flush">
+        <header class="card-head">
+            <h2><i class="fa-solid fa-list-check"></i> Orçamentos e contratos</h2>
+        </header>
+        <table class="tabela-principal tabela-contratos" id="tabela-orcamentos">
+            <thead>
+                <tr>
+                    <th style="width:80px;">Nº</th>
+                    <th>Cliente</th>
+                    <th>Evento</th>
+                    <th class="text-center">Data</th>
+                    <th class="text-end">Valor</th>
+                    <th class="text-center">Status</th>
+                    <th class="text-center">Contrato</th>
+                    <th class="text-center col-acoes">Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for o in orcamentos %}
+                <tr class="linha-orcamento"
+                    data-id="{{ o.id }}"
+                    data-status="{{ o.status|upper }}"
+                    data-busca="{{ (o.cliente.nome ~ ' ' ~ (o.cliente.documento or '') ~ ' ' ~ (o.eventoTitulo or '') ~ ' ' ~ (o.eventoLocal or '') ~ ' ' ~ o.id)|lower }}"
+                    data-data="{{ o.dataEvento.strftime('%Y-%m-%d') if o.dataEvento else '' }}">
+
+                    <td>
+                        <strong>#{{ "%04d"|format(o.id) }}</strong>
+                    </td>
+
+                    <td{% if o.cliente.documento %} title="Documento: {{ o.cliente.documento }}"{% endif %}>
+                        {{ o.cliente.nome }}
+                    </td>
+
+                    <td{% if o.eventoLocal %} title="Local: {{ o.eventoLocal }}"{% endif %}>
+                        {{ o.eventoTitulo or '—' }}
+                    </td>
+
+                    <td class="text-center">
+                        {{ o.dataEvento.strftime('%d/%m/%Y') if o.dataEvento else '—' }}
+                    </td>
+
+                    <td class="text-end valor">
+                        {{ brl(o.valorTotal) }}
+                    </td>
+
+                    <td class="text-center">
+                        {% set st = (o.status or 'pendente')|upper %}
+                        {% if st == 'CONCLUIDO' %}
+                            <span class="badge badge-success">
+                                <i class="fa-solid fa-circle-check"></i> Concluído
+                            </span>
+                        {% elif st == 'INATIVO' %}
+                            <span class="badge badge-secondary">
+                                <i class="fa-solid fa-circle-xmark"></i> Inativo
+                            </span>
+                        {% else %}
+                            <span class="badge badge-warning">
+                                <i class="fa-solid fa-clock"></i> Pendente
+                            </span>
+                        {% endif %}
+                    </td>
+
+                    <td class="text-center">
+                        {% if o.contratoGerado %}
+                            <span class="badge badge-primary"
+                                  title="Contrato gerado e dados congelados">
+                                <i class="fa-solid fa-lock"></i> Congelado
+                            </span>
+                        {% else %}
+                            <span class="text-muted text-xs">—</span>
+                        {% endif %}
+                    </td>
+
+                    <td class="text-center acoes" data-id="{{ o.id }}">
+                        <div class="dropdown">
+                            <button type="button"
+                                    class="btn-action status"
+                                    data-acao="toggle-status"
+                                    title="Alterar status">
+                                <i class="fa-solid fa-arrows-rotate"></i>
+                            </button>
+                            <div class="dropdown-menu">
+                                <button type="button" data-acao="mudar-status" data-status="CONCLUIDO">
+                                    <i class="fa-solid fa-circle-check"></i> Marcar como Concluído
+                                </button>
+                                <button type="button" data-acao="mudar-status" data-status="PENDENTE">
+                                    <i class="fa-solid fa-clock"></i> Marcar como Pendente
+                                </button>
+                                <button type="button" data-acao="mudar-status" data-status="INATIVO">
+                                    <i class="fa-solid fa-circle-xmark"></i> Marcar como Inativo
+                                </button>
+                            </div>
+                        </div>
+
+                        <button type="button"
+                                class="btn-action view"
+                                data-acao="detalhes"
+                                title="Ver detalhes">
+                            <i class="fa-solid fa-eye"></i>
+                        </button>
+
+                        <button type="button"
+                                class="btn-action print-orcamento"
+                                data-acao="imprimir-orcamento"
+                                title="Reimprimir Orçamento">
+                            <i class="fa-solid fa-file-invoice-dollar"></i>
+                        </button>
+
+                        {% if not o.contratoGerado %}
+                        <button type="button"
+                                class="btn-action generate"
+                                data-acao="gerar-contrato"
+                                title="Gerar e congelar contrato">
+                            <i class="fa-solid fa-file-signature"></i>
+                        </button>
+                        {% else %}
+                        <button type="button"
+                                class="btn-action generated"
+                                data-acao="ver-congelado"
+                                title="Contrato já gerado — ver congelado">
+                            <i class="fa-solid fa-lock"></i>
+                        </button>
+                        {% endif %}
+
+                        <button type="button"
+                                class="btn-action print {% if not o.contratoGerado %}disabled{% endif %}"
+                                data-acao="imprimir"
+                                {% if not o.contratoGerado %}disabled{% endif %}
+                                title="{% if o.contratoGerado %}Imprimir contrato{% else %}Gere o contrato primeiro{% endif %}">
+                            <i class="fa-solid fa-print"></i>
+                        </button>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="8" class="empty-message">
+                        Nenhum orçamento cadastrado ainda.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </section>
+
+</div>
+
+<div class="modal-overlay" id="modal-detalhes">
+    <div class="modal">
+        <header class="modal-header">
+            <h3><i class="fa-solid fa-file-invoice"></i> Detalhes do Orçamento</h3>
+            <button type="button" class="modal-close" onclick="fecharModal('modal-detalhes')">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </header>
+        <div class="modal-body" id="modal-detalhes-conteudo">
+            <p class="text-muted">Carregando...</p>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="modal-status">
+    <div class="modal modal-sm">
+        <header class="modal-header">
+            <h3><i class="fa-solid fa-arrows-rotate"></i> Alterar Status</h3>
+            <button type="button" class="modal-close" onclick="fecharModal('modal-status')">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </header>
+        <div class="modal-body">
+            <p id="modal-status-texto">Deseja alterar o status deste orçamento?</p>
+            <input type="hidden" id="modal-status-id">
+            <input type="hidden" id="modal-status-novo">
+        </div>
+        <footer class="modal-footer">
+            <button type="button" class="btn btn-secondary" onclick="fecharModal('modal-status')">
+                Cancelar
+            </button>
+            <button type="button" class="btn btn-primary" onclick="confirmarAlteracaoStatus()">
+                Confirmar
+            </button>
+        </footer>
+    </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<iframe name="iframe-contrato"
+        id="iframe-contrato"
+        style="position: fixed; left: -10000px; top: 0; width: 900px; height: 700px; border: 0;">
+</iframe>
+
+<script src="{{ url_for('static', filename='javascript/csrf.js') }}"></script>
+
+<script src="{{ url_for('static', filename='javascript/cadastro_contrato.js') }}"></script>
+
+<script>
+
+    (function () {
+        const select = document.getElementById('filtro-status');
+        const cards  = document.querySelectorAll('.stat-card[data-filtro-status]');
+        if (!select || !cards.length) return;
+
+        function marcarAtivo() {
+            cards.forEach(c => c.classList.toggle(
+                'filtro-ativo', c.dataset.filtroStatus === select.value));
+        }
+
+        function aplicar(card) {
+            const novo = card.dataset.filtroStatus;
+            select.value = (select.value === novo) ? '' : novo;
+            select.dispatchEvent(new Event('input',  { bubbles: true }));
+            select.dispatchEvent(new Event('change', { bubbles: true }));
+            marcarAtivo();
+        }
+
+        cards.forEach(card => {
+            card.addEventListener('click', () => aplicar(card));
+            card.addEventListener('keydown', e => {
+                if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); aplicar(card); }
+            });
+        });
+
+        select.addEventListener('change', marcarAtivo);
+        marcarAtivo();
+    })();
+</script>
+
+</body>
+</html>

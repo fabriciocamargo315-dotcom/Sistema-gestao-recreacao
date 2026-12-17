@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles/header.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles/styles.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles/home.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles/sobre.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles/servico.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles/footer.css') }}">
+    <script src="{{ url_for('static', filename='javascript/script.js') }}" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js" integrity="sha512-v2CJ7UaYy4JwqLDIrZUI/4hqeoQieOmAZNXBeQyjo21dadnwR+8ZaIJVT8EE2iyI61OV8e6M8PP2/4hpQINQ/g==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="https://unpkg.com/scrollreveal"></script>
+    <title>Empresa Exemplo</title>
+</head>
+<body>
+    <header>
+        <nav id="navbar">
+            <a href="#" id="nav-logo">
+                <i class="fa-solid fa-butterfly"></i>
+                <span>EMPRESA EXEMPLO</span>
+            </a>
+            <a href="{{ url_for('login') }}" id="nav-login" class="btn-default" title="Entrar">
+                ENTRAR
+            </a>
+        </nav>
+    </header>
+
+    <main id="content">
+        <section id="home">
+            <div class="shape"></div>
+            <div id="cta">
+                <h1 class="title">
+                    Momentos especiais para toda a
+                    <span>Família</span>
+                </h1>
+                <p class="description">Recreação infantil para festas e eventos.</p>
+            </div>
+
+            <div id="banner">
+                <div class="image-grid">
+                    <img src="{{ url_for('static', filename='img/Home.png') }}" alt="Imagem ilustrativa 1">
+                    <img src="{{ url_for('static', filename='img/Layout.png') }}" alt="Imagem ilustrativa 2">
+                    <img src="{{ url_for('static', filename='img/Layout1.png') }}" alt="Imagem ilustrativa 3">
+                    <img src="{{ url_for('static', filename='img/Layout2.png') }}" alt="Imagem ilustrativa 4">
+                </div>
+            </div>
+        </section>
+
+        <section id="about">
+            <div class="about-text-block">
+                <h3>Sobre a <span>Empresa</span></h3>
+                <p>Empresa fictícia de recreação infantil, criada para demonstrar este sistema. Atende festas e eventos com atividades planejadas para cada faixa etária.</p>
+            </div>
+
+            <div class="about-text-block">
+                <h3>Nossa <span>História</span></h3>
+                <p>Este texto é ilustrativo e representa o espaço reservado para a história da empresa.</p>
+            </div>
+
+            <div class="section-title light">
+                <h2>Nossa <span>Essência</span></h2>
+                <p>Os princípios que orientam o trabalho.</p>
+            </div>
+
+            <div class="about-grid">
+                <div class="about-card">
+                    <div class="about-icon">
+                        <i class="fa-solid fa-bullseye"></i>
+                    </div>
+                    <h3>Nossa Missão</h3>
+                    <p>Oferecer recreação segura e divertida.</p>
+                </div>
+
+                <div class="about-card">
+                    <div class="about-icon">
+                        <i class="fa-solid fa-eye"></i>
+                    </div>
+                    <h3>Visão</h3>
+                    <p>Ser referência em eventos infantis na região.</p>
+                </div>
+
+                <div class="about-card values-card">
+                    <div class="about-icon">
+                        <i class="fa-solid fa-heart"></i>
+                    </div>
+                    <h3>Valores</h3>
+                    <ul class="values-list">
+                        <li><i class="fa-solid fa-check"></i> Respeito</li>
+                        <li><i class="fa-solid fa-check"></i> Segurança</li>
+                        <li><i class="fa-solid fa-check"></i> Criatividade</li>
+                        <li><i class="fa-solid fa-check"></i> Excelência no atendimento</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section id="pacotes">
+            {% for s in servicos %}
+            {% set ativos = s.precos|selectattr('ativo')|list %}
+            <article class="package-card">
+
+                <div class="package-details">
+                    <h2 class="package-title">{{ s.nome }}</h2>
+                    <p class="package-description">{{ s.descricao or '' }}</p>
+                </div>
+
+                <div class="package-info">
+                    <h3 class="info-label">INVESTIMENTO</h3>
+
+                    {% if ativos %}
+                    <div class="variation-tabs" role="tablist">
+                        {% for p in ativos %}
+                        <button type="button" class="variation-tab{% if loop.first %} active{% endif %}" role="tab" aria-selected="{{ 'true' if loop.first else 'false' }}">
+                            {{ (p.descricaoVariacao or 'Padrão')|replace('medio', 'Média')|replace('grande', 'Grande')|replace('pequeno', 'Pequeno')|capitalize }}
+                        </button>
+                        {% endfor %}
+                    </div>
+
+                    <div class="variation-panels">
+                        {% for p in ativos %}
+                        <div class="variation-panel{% if loop.first %} active{% endif %}" role="tabpanel">
+                            <strong class="price-value">R$ {{ "%.2f"|format(p.valor)|replace('.', ',') }}</strong>
+                            <ul class="details-list">
+                                {% if p.qtdCriancasMin or p.qtdCriancasMax %}
+                                <li>
+                                    <i class="fa-solid fa-child"></i>
+                                    <span>
+                                        {% if p.qtdCriancasMin and p.qtdCriancasMax %}
+                                            Limite de {{ p.qtdCriancasMin }} a {{ p.qtdCriancasMax }} crianças
+                                        {% elif p.qtdCriancasMin %}
+                                            A partir de {{ p.qtdCriancasMin }} crianças
+                                        {% elif p.qtdCriancasMax %}
+                                            Até {{ p.qtdCriancasMax }} crianças
+                                        {% endif %}
+                                    </span>
+                                </li>
+                                {% endif %}
+
+                                {% if p.limiteUnidades %}
+                                <li>
+                                    <i class="fa-solid fa-box-open"></i>
+                                    <span>Com {{ p.limiteUnidades }} unidades inclusas</span>
+                                </li>
+                                {% endif %}
+
+                                {% if p.horasDuracao %}
+                                <li>
+                                    <i class="fa-solid fa-clock"></i>
+                                    <span>Com {{ p.horasDuracao }} horas de duração</span>
+                                </li>
+                                {% endif %}
+                            </ul>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="variation-panels">
+                        <span class="price-empty">Valores sob consulta.</span>
+                    </div>
+                    {% endif %}
+
+                    <div class="package-extra">
+                        {% if s.permitePersonalizacao %}
+                        <div class="customization-banner">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                            <span>Este serviço permite alterações de Valor e Hora</span>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <a href="https://wa.me/{{ whatsapp_numero }}?text={{ ('Tenho interesse no serviço: ' ~ s.nome) | urlencode }}"
+                    target="_blank" rel="noopener" class="btn-default" aria-label="Solicitar Reserva">
+                        <i class="fa-brands fa-whatsapp"></i>
+                        <span class="btn-text">Solicitar Reserva</span>
+                    </a>
+                </div>
+
+            </article>
+            {% else %}
+            <p class="packages-empty">Em breve novos serviços por aqui. Fale com a gente pelo WhatsApp!</p>
+            {% endfor %}
+        </section>
+    </main>
+
+    <footer id="footer">
+        <div class="footer-content">
+            <h3>Fale com a <span>gente</span></h3>
+            <p>Entre em contato e reserve a diversão da sua festa!</p>
+
+            <div class="footer-contacts">
+                <a href="https://wa.me/{{ whatsapp_numero }}" target="_blank" rel="noopener" class="footer-contact whatsapp" aria-label="WhatsApp">
+                    <i class="fa-brands fa-whatsapp"></i>
+                    <span>(00) 00000-0000</span>
+                </a>
+                <a href="#" class="footer-contact instagram" aria-label="Instagram">
+                    <i class="fa-brands fa-instagram"></i>
+                    <span>@empresa_exemplo</span>
+                </a>
+            </div>
+        </div>
+
+        <p class="footer-copy">© Empresa Exemplo. Projeto demonstrativo de portfólio.</p>
+    </footer>
+
+    <script>
+
+        document.querySelectorAll('.package-card').forEach(function (card) {
+            var tabs = card.querySelectorAll('.variation-tab');
+            var panels = card.querySelectorAll('.variation-panel');
+            tabs.forEach(function (tab, i) {
+                tab.addEventListener('click', function () {
+                    tabs.forEach(function (t) {
+                        t.classList.remove('active');
+                        t.setAttribute('aria-selected', 'false');
+                    });
+                    panels.forEach(function (p) { p.classList.remove('active'); });
+                    tab.classList.add('active');
+                    tab.setAttribute('aria-selected', 'true');
+                    if (panels[i]) panels[i].classList.add('active');
+                });
+            });
+        });
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Orçamento #{{ orcamento.id }}</title>
+    <style>
+        @page { size: A4; margin: 15mm; }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            color: #222;
+            font-size: 13px;
+            margin: 0;
+        }
+
+        .header {
+            border-bottom: 3px solid #2563eb;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .header-left .logo {
+            height: 50px;
+            width: auto;
+            object-fit: contain;
+        }
+
+        .header h1 { margin: 0; color: #2563eb; font-size: 22px; }
+        .header .num { font-size: 14px; color: #666; }
+
+        .section { margin-bottom: 18px; }
+        .section h2 {
+            font-size: 14px;
+            text-transform: uppercase;
+            color: #2563eb;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 4px;
+            margin-bottom: 8px;
+        }
+
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 20px; }
+        .grid .label { color: #666; font-size: 12px; }
+        .grid .value { font-weight: 600; }
+        .grid .col-full { grid-column: 1 / -1; }
+
+        .campo-destaque {
+            background: #eff6ff;
+            border-left: 3px solid #2563eb;
+            padding: 10px 12px;
+            margin-bottom: 14px;
+            white-space: pre-wrap;
+        }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 6px; }
+        th, td { padding: 7px 8px; border-bottom: 1px solid #eee; text-align: left; }
+        th { background: #dbeafe; font-size: 12px; text-transform: uppercase; color: #555; }
+        td.num, th.num { text-align: right; }
+        tr.total td {
+            font-weight: bold;
+            font-size: 15px;
+            background: #dbeafe;
+            border-top: 2px solid #2563eb;
+        }
+
+        .calc {
+            display: block;
+            font-size: 11px;
+            font-weight: normal;
+            color: #777;
+            white-space: nowrap;
+        }
+
+        .termos-padrao {
+            background-color: #f9f9f9;
+            border-left: 3px solid #2563eb;
+            padding: 12px 15px;
+            margin-top: 25px;
+            font-size: 11px;
+            color: #444;
+            line-height: 1.5;
+            page-break-inside: avoid;
+        }
+        .termos-padrao strong {
+            font-size: 12px;
+            color: #2563eb;
+            display: block;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+        }
+        .termos-padrao ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+        .termos-padrao li {
+            margin-bottom: 4px;
+        }
+
+        .footer {
+            margin-top: 30px;
+            padding-top: 10px;
+            border-top: 1px solid #ddd;
+            font-size: 11px;
+            color: #777;
+            text-align: center;
+        }
+
+        .btn-print {
+            position: fixed; top: 15px; right: 15px;
+            background: #2563eb; color: #fff;
+            border: none; padding: 10px 18px;
+            border-radius: 6px; cursor: pointer;
+            font-size: 14px;
+        }
+
+        @media print {
+            .btn-print { display: none; }
+            body { font-size: 12px; }
+        }
+    </style>
+</head>
+<body>
+
+<button class="btn-print" onclick="window.print()">Imprimir</button>
+
+<div class="header">
+    <div class="header-left">
+
+        <div>
+            <h1>Orçamento</h1>
+            <div class="num">Nº {{ "%04d"|format(orcamento.id) }}</div>
+        </div>
+    </div>
+    <div style="text-align:right;">
+        <div><strong>Data:</strong> {{ gerado_em.strftime('%d/%m/%Y') }}</div>
+        <div><strong>Status:</strong> {{ orcamento.status|capitalize }}</div>
+    </div>
+</div>
+
+<div class="section">
+    <h2>Cliente</h2>
+    <div class="grid">
+        <div><span class="label">Nome:</span> <span class="value">{{ cliente.nome }}</span></div>
+        <div><span class="label">Documento:</span> <span class="value">{{ cliente.documento }}</span></div>
+        <div><span class="label">Telefone:</span> <span class="value">{{ cliente.telefone or '—' }}</span></div>
+        <div><span class="label">Email:</span> <span class="value">{{ cliente.email or '—' }}</span></div>
+    </div>
+</div>
+
+<div class="section">
+    <h2>Dados da Empresa (Contratada)</h2>
+    <div class="grid">
+        <div><span class="label">Nome:</span> <span class="value">Empresa Exemplo - Responsável Fictício</span></div>
+        <div><span class="label">CNPJ:</span> <span class="value">00.000.000/0000-00</span></div>
+        <div><span class="label">Telefone:</span> <span class="value">(00) 00000-0000</span></div>
+        <div><span class="label">E-mail:</span> <span class="value">contato@example.com</span></div>
+        <div class="col-full"><span class="label">Endereço:</span> <span class="value">Rua Exemplo, 000 - CEP 00000-000 - Cidade Exemplo/UF</span></div>
+    </div>
+</div>
+
+<div class="section">
+    <h2>Evento</h2>
+    <div class="grid">
+        <div><span class="label">Título:</span> <span class="value">{{ orcamento.eventoTitulo or '—' }}</span></div>
+        <div><span class="label">Local:</span> <span class="value">{{ orcamento.eventoLocal or '—' }}</span></div>
+        <div><span class="label">Data:</span> <span class="value">
+            {{ orcamento.dataEvento.strftime('%d/%m/%Y') if orcamento.dataEvento else '—' }}
+        </span></div>
+        <div><span class="label">Horário:</span> <span class="value">
+            {% if orcamento.horarioInicio and orcamento.horarioFim %}
+                {{ orcamento.horarioInicio.strftime('%H:%M') }} às {{ orcamento.horarioFim.strftime('%H:%M') }}
+                ({{ orcamento.duracaoHorasTotal }}h)
+            {% else %}—{% endif %}
+        </span></div>
+    </div>
+</div>
+
+{% if orcamento.tipoOrcamento|upper == 'PERSONALIZADO' %}
+<div class="section">
+    <h2>Serviço Personalizado</h2>
+    <div class="campo-destaque">
+        {{ orcamento.observacoesLogistica or '—' }}
+    </div>
+    <table>
+        <tbody>
+            <tr>
+                <td>Serviço personalizado</td>
+                <td class="num" style="width: 25%;">R$ {{ "%.2f"|format((valor_total|float) - (orcamento.valorDeslocamento|float))|replace('.', ',') }}</td>
+            </tr>
+            <tr>
+                <td>Taxa de Deslocamento ({{ orcamento.distanciaKm or 0 }} km)</td>
+                <td class="num">R$ {{ "%.2f"|format(orcamento.valorDeslocamento or 0)|replace('.', ',') }}</td>
+            </tr>
+            <tr class="total">
+                <td class="num">VALOR TOTAL</td>
+                <td class="num">R$ {{ "%.2f"|format(valor_total)|replace('.', ',') }}</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="section">
+    <h2>Itens</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Serviço</th>
+                <th>Variação</th>
+                <th class="num">Crianças</th>
+                <th class="num">Limite unid.</th>
+                <th class="num">QTD SERVIÇO</th>
+                <th class="num">HORAS TOTAL</th>
+                <th class="num">Valor</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in itens %}
+            {% set pc = item.precoServico %}
+            <tr>
+                <td>{{ item.servico.nome }}</td>
+                <td>{{ item.descricaoCustomizada or (pc.descricaoVariacao if pc else '—') }}</td>
+
+                <td class="num">
+                    {% if pc and pc.qtdCriancasMin is not none and pc.qtdCriancasMax is not none %}
+                        {{ pc.qtdCriancasMin }}–{{ pc.qtdCriancasMax }}
+                    {% elif pc and pc.qtdCriancasMax is not none %}
+                        até {{ pc.qtdCriancasMax }}
+                    {% elif pc and pc.qtdCriancasMin is not none %}
+                        a partir de {{ pc.qtdCriancasMin }}
+                    {% else %}
+                        —
+                    {% endif %}
+                </td>
+
+                <td class="num">{{ pc.limiteUnidades if pc and pc.limiteUnidades is not none else '—' }}</td>
+
+                <td class="num">
+                    {{ item.quantidade }}
+                    {% if item.servico.tipoCobranca == 'POR_HORA' %}
+                        h
+                    {% elif item.servico.tipoCobranca == 'POR_CRIANCA' %}
+                        criança{{ 's' if item.quantidade > 1 else '' }}
+                    {% elif item.servico.tipoCobranca == 'POR_UNIDADE' %}
+                        un.
+                    {% elif item.servico.tipoCobranca == 'PACOTE' %}
+                        pct{{ 's' if item.quantidade > 1 else '' }}
+                    {% endif %}
+                </td>
+
+                <td class="num">
+                    {% set horas_unitarias = item.horasCustomizadas if item.horasCustomizadas is not none else (pc.horasDuracao if pc and pc.horasDuracao else 0) %}
+                    {% if horas_unitarias > 0 %}
+                        {{ horas_unitarias * item.quantidade }}h
+                    {% else %}
+                        —
+                    {% endif %}
+                </td>
+
+                <td class="num">
+                    <span class="calc">R$ {{ "%.2f"|format(item.valorUnitario)|replace('.', ',') }} × {{ item.quantidade }}</span>
+                    <strong>R$ {{ "%.2f"|format(item.valorSubtotal)|replace('.', ',') }}</strong>
+                </td>
+            </tr>
+            {% endfor %}
+
+            <tr>
+                <td>Taxa de Deslocamento</td>
+                <td>{{ orcamento.distanciaKm or 0 }} km</td>
+                <td class="num">—</td>
+                <td class="num">—</td>
+                <td class="num">—</td>
+                <td class="num">—</td>
+                <td class="num">
+                    <span class="calc">R$ {{ "%.2f"|format(orcamento.valorPorKm or 1.00)|replace('.', ',') }} × {{ orcamento.distanciaKm or 0 }} km</span>
+                    <strong>R$ {{ "%.2f"|format(orcamento.valorDeslocamento or 0)|replace('.', ',') }}</strong>
+                </td>
+            </tr>
+
+            <tr class="total">
+                <td colspan="6" class="num">TOTAL</td>
+                <td class="num">R$ {{ "%.2f"|format(valor_total)|replace('.', ',') }}</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+{% if orcamento.tipoOrcamento|upper != 'PERSONALIZADO' and orcamento.observacoesLogistica %}
+<div class="section">
+    <h2>Observações do Evento</h2>
+    <p>{{ orcamento.observacoesLogistica }}</p>
+</div>
+{% endif %}
+
+<div class="termos-padrao">
+    <strong>Informações Importantes:</strong>
+    <ul>
+        <li>A reserva da data é confirmada mediante pagamento de sinal.</li>
+        <li>As condições do serviço são formalizadas em contrato.</li>
+    </ul>
+</div>
+
+<div class="footer">
+    Orçamento gerado em {{ gerado_em.strftime('%d/%m/%Y às %H:%M') }} — válido por 15 dias.
+</div>
+
+<script>
+    window.addEventListener('load', () => setTimeout(() => window.print(), 300));
+</script>
+</body>
+</html>

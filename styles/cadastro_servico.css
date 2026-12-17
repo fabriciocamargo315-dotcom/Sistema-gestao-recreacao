@@ -1,0 +1,211 @@
+
+
+.container .tabs-nav { margin-bottom: 24px; }
+
+/* Títulos internos do card (sobrescreve .subtitulo global) */
+.titulo-form {
+    margin-bottom: var(--space-lg);
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--text-strong);
+}
+
+.card .subtitulo {
+    margin-bottom: var(--space-xs);
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-strong);
+}
+
+.help-text { margin-bottom: var(--space-md); }
+
+/* ---------- Lista de serviços ---------- */
+.tabela-principal { background: var(--bg-surface); }
+
+.linha-servico-header { cursor: pointer; user-select: none; }
+
+.icone-seta {
+    display: inline-block;
+    width: 16px;
+    margin-right: 8px;
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    transition: transform 0.2s ease;
+}
+
+.linha-servico-header.expandida .icone-seta {
+    transform: rotate(90deg);
+    color: var(--primary-text);
+}
+
+/* ---------- Linha expansível (faixas) ---------- */
+.linha-faixas { animation: fadeIn 0.25s ease; }
+.linha-faixas.oculta { display: none; }
+
+.td-detalhes {
+    padding: 0 !important;
+    background: var(--bg-muted);
+    border-left: 3px solid var(--primary-color);
+}
+
+.subtabela-container { padding: var(--space-md) var(--space-lg); }
+
+.tabela-subdetalhes {
+    background: var(--bg-surface);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+}
+
+.tabela-subdetalhes th { padding: 10px 14px; font-size: 0.72rem; }
+.tabela-subdetalhes td { padding: 10px 14px; font-size: 0.88rem; }
+.tabela-subdetalhes tbody tr:last-child td { border-bottom: none; }
+.tabela-subdetalhes .valor { color: var(--success-color); }
+
+/* ---------- Formulário ---------- */
+#form-servico { display: flex; flex-direction: column; gap: var(--space-md); }
+
+.checkbox-group label {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    font-size: 0.95rem;
+    cursor: pointer;
+}
+
+.checkbox-group input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; }
+
+.form-divisor { height: 1px; margin: var(--space-md) 0; background: var(--border-color); }
+
+/* ---------- Tabela dinâmica (faixas) ---------- */
+.table-responsive {
+    width: 100%;
+    margin-bottom: var(--space-md);
+    overflow-x: auto;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+}
+
+.tabela-dinamica th { padding: 12px 14px; font-size: 0.72rem; }
+.tabela-dinamica td { padding: 8px 10px; }
+.tabela-dinamica tbody tr:last-child td { border-bottom: none; }
+
+.tabela-dinamica input {
+    width: 100%;
+    padding: 8px 10px;
+    background: var(--bg-muted);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    color: var(--text-main);
+    font-size: 0.88rem;
+    transition: var(--transition-fast);
+}
+
+.tabela-dinamica input:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 2px var(--primary-light);
+    outline: none;
+}
+
+.tabela-dinamica .btn-remove {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    background: var(--bg-muted);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: var(--transition-fast);
+}
+
+.tabela-dinamica .btn-remove:hover {
+    color: var(--danger-color);
+    border-color: var(--danger-color);
+    background: var(--danger-light);
+}
+
+.btn-secondary { align-self: flex-start; padding: 10px 18px; font-size: 0.9rem; }
+
+/* ---------- Responsivo ---------- */
+@media (max-width: 900px) {
+    .tabela-principal thead { display: none; }
+
+    .tabela-principal tbody tr.linha-servico-header {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-xs);
+        padding: var(--space-md);
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .tabela-principal tbody tr.linha-servico-header td { padding: 4px 0; border: none; }
+
+    .tabela-principal tbody tr.linha-servico-header td::before {
+        content: attr(data-label);
+        margin-right: var(--space-sm);
+        font-weight: 600;
+        color: var(--text-muted);
+    }
+
+    .tabela-dinamica { font-size: 0.8rem; }
+}
+
+/* =============================================================
+   RESPONSIVIDADE (celular)
+   ============================================================= */
+@media (max-width: 600px) {
+    .titulo-form { font-size: 1.05rem; }
+
+    .subtabela-container { padding: var(--space-sm); overflow-x: auto; }
+    .tabela-subdetalhes { min-width: 420px; }
+
+    .tabela-dinamica { min-width: 560px; }
+
+    .btn-secondary { align-self: stretch; }
+}
+
+/* =============================================================
+   LISTA DE SERVIÇOS NO CELULAR (linha em formato de cartão)
+   Nome e descrição em cima; selo, faixas e ações na mesma linha,
+   tudo alinhado à esquerda.
+   ============================================================= */
+@media (max-width: 900px) {
+    .tabela-principal tbody tr.linha-servico-header {
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-sm) var(--space-md);
+        padding: var(--space-md);
+    }
+
+    .tabela-principal tbody tr.linha-servico-header td {
+        width: auto;
+        padding: 0;
+        text-align: left !important;
+    }
+
+    /* 1ª e 2ª células (nome e descrição): linha inteira */
+    .tabela-principal tbody tr.linha-servico-header td:nth-child(1),
+    .tabela-principal tbody tr.linha-servico-header td:nth-child(2) {
+        flex: 1 1 100%;
+    }
+
+    .tabela-principal tbody tr.linha-servico-header td:nth-child(2) {
+        color: var(--text-muted);
+        font-size: 0.9rem;
+    }
+
+    /* ações na mesma linha dos selos, alinhadas à esquerda */
+    .tabela-principal tbody tr.linha-servico-header td.col-acoes,
+    .tabela-principal tbody tr.linha-servico-header td.acoes {
+        width: auto;
+        text-align: left !important;
+    }
+
+    .tabela-principal tbody tr.linha-servico-header td.col-acoes > *,
+    .tabela-principal tbody tr.linha-servico-header td.acoes > * {
+        justify-content: flex-start;
+    }
+}

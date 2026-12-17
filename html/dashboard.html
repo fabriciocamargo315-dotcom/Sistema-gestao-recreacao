@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="color-scheme" content="dark">
+    <style>html,body{background:#0a0f1a;margin:0}</style>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard — Empresa Exemplo</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles/tokens.css') }}">
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles/dashboard.css') }}">
+</head>
+<body>
+
+{% macro brl(v) -%}
+R$ {{ ('{:,.2f}'.format(v or 0))|replace(',', '#')|replace('.', ',')|replace('#', '.') }}
+{%- endmacro %}
+
+{% macro delta(v) -%}
+{%- if v is none -%}—
+{%- elif v > 0 -%}+ {{ brl(v) }}
+{%- elif v < 0 -%}− {{ brl(v|abs) }}
+{%- else -%}{{ brl(0) }}{%- endif -%}
+{%- endmacro %}
+
+<div class="container">
+
+    <header class="pagina-header">
+        <div>
+            <h1 class="titulo-pagina">
+                <i class="fa-solid fa-chart-line"></i> Dashboard
+            </h1>
+            <p class="subtitulo">
+                Visão financeira de {{ nome_mes_atual }} / {{ ano }}
+            </p>
+        </div>
+
+        <form method="GET" action="{{ url_for('dashboard.index') }}" class="filtro-periodo">
+            <div class="filtro-campo">
+                <label for="ano">Ano</label>
+                <select name="ano" id="ano" class="form-control">
+                    {% for a in anos_disponiveis %}
+                    <option value="{{ a }}" {% if a == ano %}selected{% endif %}>{{ a }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="filtro-campo">
+                <label for="mes">Mês</label>
+                <select name="mes" id="mes" class="form-control">
+                    <option value="">Todos os meses</option>
+                    {% for m in range(1, 13) %}
+                    <option value="{{ m }}" {% if m == mes %}selected{% endif %}>
+                        {{ meses[m] }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                <i class="fa-solid fa-filter"></i> Filtrar
+            </button>
+
+            <a href="{{ url_for('dashboard.index') }}" class="btn btn-secondary">
+                <i class="fa-solid fa-eraser"></i> Limpar
+            </a>
+        </form>
+    </header>
+
+    <nav class="secoes-nav" aria-label="Seções do dashboard">
+        <a href="#visao-geral">Visão geral</a>
+        <a href="#evolucao">Evolução anual</a>
+        <a href="#receitas">Receitas e contratos</a>
+        <a href="#ajustes">Ajustes e equipe</a>
+    </nav>
+
+    <section class="secao" id="visao-geral">
+        <header class="secao-titulo">
+            <h2>Visão geral</h2>
+            <p class="subtitulo">{% if mes %}{{ meses[mes] }} / {{ ano }}{% else %}Ano de {{ ano }}{% endif %}</p>
+        </header>
+
+    <div class="resumo-financeiro">
+
+        <div class="resumo-card resumo-contratos">
+            <div class="resumo-icone"><i class="fa-solid fa-file-signature"></i></div>
+            <div class="resumo-info">
+                <div class="resumo-label">Contratos fechados no período</div>
+                <div class="resumo-valor">{{ resumo.qtd_contratos }}</div>
+                <div class="resumo-qtd">
+                    {{ brl(resumo.valor_contratos) }} em vendas
+                    {% if resumo.qtd_contratos %}
+                        · ticket médio {{ brl(resumo.valor_contratos / resumo.qtd_contratos) }}
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="resumo-card resumo-entrada">
+            <div class="resumo-icone"><i class="fa-solid fa-arrow-trend-up"></i></div>
+            <div class="resumo-info">
+                <div class="resumo-label">Entradas</div>
+                <div class="resumo-valor">{{ brl(resumo.entradas) }}</div>
+                <div class="resumo-qtd">
+                    {{ resumo.qtd_entradas }} lançamento{{ 's' if resumo.qtd_entradas != 1 else '' }}
+                </div>
+            </div>
+        </div>
+
+        <div class="resumo-card resumo-saida">
+            <div class="resumo-icone"><i class="fa-solid fa-arrow-trend-down"></i></div>
+            <div class="resumo-info">
+                <div class="resumo-label">Saídas</div>
+                <div class="resumo-valor">{{ brl(resumo.saidas) }}</div>
+                <div class="resumo-qtd">
+                    {{ resumo.qtd_saidas }} lançamento{{ 's' if resumo.qtd_saidas != 1 else '' }}
+                </div>
+            </div>
+        </div>
+
+        <div class="resumo-card resumo-saldo {% if resumo.saldo >= 0 %}positivo{% else %}negativo{% endif %}">
+            <div class="resumo-icone">
+                <i class="fa-solid fa-{% if resumo.saldo >= 0 %}circle-check{% else %}triangle-exclamation{% endif %}"></i>
+            </div>
+            <div class="resumo-info">
+                <div class="resumo-label">
+                    {% if resumo.saldo >= 0 %}Lucro do período{% else %}Prejuízo do período{% endif %}
+                </div>
+                <div class="resumo-valor">{{ brl(resumo.saldo) }}</div>
+                <div class="resumo-qtd">
+                    Entradas − Saídas
+                    {% if resumo.entradas %}
+                        · margem {{ ((resumo.saldo|float / resumo.entradas|float) * 100)|round(0)|int }}%
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="card card-flush">
+        <header class="card-head">
+            <h2><i class="fa-solid fa-calendar-days"></i> Mês a mês — {{ ano }}</h2>
+        </header>
+
+        <div class="tabela-scroll">
+            <table class="tabela-principal tabela-compacta">
+                <thead>
+                    <tr>
+                        <th>Mês</th>
+                        <th class="text-center">Contratos</th>
+                        <th class="text-end">Entradas</th>
+                        <th class="text-end">Saídas</th>
+                        <th class="text-end">Saldo</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for m in resumo_mensal %}
+                    <tr class="{% if m.mes == mes %}linha-destaque{% endif %}">
+                        <td><strong>{{ m.nome_mes }}</strong></td>
+                        <td class="text-center">
+                            {{ m.qtd_contratos }}
+                            <span class="text-muted text-xs">· {{ brl(m.valor_contratos) }}</span>
+                        </td>
+                        <td class="text-end valor valor-entrada">+ {{ brl(m.entradas) }}</td>
+                        <td class="text-end valor valor-saida">− {{ brl(m.saidas) }}</td>
+                        <td class="text-end valor {% if m.saldo >= 0 %}valor-entrada{% else %}valor-saida{% endif %}">
+                            {{ brl(m.saldo) }}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                {% if mes %}
+                <tfoot>
+                    <tr class="linha-total">
+                        <td><strong>TOTAL DO ANO</strong></td>
+                        <td class="text-center"><strong>{{ total_ano.qtd_contratos }}</strong></td>
+                        <td class="text-end valor valor-entrada"><strong>+ {{ brl(total_ano.entradas) }}</strong></td>
+                        <td class="text-end valor valor-saida"><strong>− {{ brl(total_ano.saidas) }}</strong></td>
+                        <td class="text-end valor {% if total_ano.saldo >= 0 %}valor-entrada{% else %}valor-saida{% endif %}">
+                            <strong>{{ brl(total_ano.saldo) }}</strong>
+                        </td>
+                    </tr>
+                </tfoot>
+                {% endif %}
+            </table>
+        </div>
+    </div>
+    </section>
+
+    {% set com_movimento = resumo_mensal|selectattr('entradas')|list + resumo_mensal|selectattr('saidas')|list %}
+
+    <section class="secao" id="evolucao">
+        <header class="secao-titulo">
+            <h2>Evolução anual</h2>
+            <p class="subtitulo">Todos os meses de {{ ano }}</p>
+        </header>
+
+        <div class="dash-grid">
+        <div class="card grafico-card">
+            <header class="grafico-header">
+                <h2 class="grafico-titulo">
+                    <i class="fa-solid fa-chart-column"></i>
+                    Evolução mensal — {{ ano }}
+                </h2>
+                <div class="grafico-legenda">
+                    <span><span class="dot dot-entrada"></span> Entradas</span>
+                    <span><span class="dot dot-saida"></span> Saídas</span>
+                    <span><span class="dot dot-saldo"></span> Saldo</span>
+                </div>
+            </header>
+
+            <div class="grafico-container">
+                {% if com_movimento %}
+                    <canvas id="grafico-mensal"></canvas>
+                {% else %}
+                    <p class="empty-message">Sem movimentação em {{ ano }} ainda.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <aside class="card destaques-card">
+            <h2 class="grafico-titulo">
+                <i class="fa-solid fa-trophy"></i> Destaques de {{ ano }}
+            </h2>
+
+            {% if com_movimento %}
+                {% set melhor  = com_movimento|sort(attribute='saldo')|last %}
+                {% set pior    = com_movimento|sort(attribute='saldo')|first %}
+                {% set maior_e = com_movimento|sort(attribute='entradas')|last %}
+                {% set maior_s = com_movimento|sort(attribute='saidas')|last %}
+
+                <ul class="destaques-lista">
+                    <li>
+                        <span class="destaque-icone entrada"><i class="fa-solid fa-medal"></i></span>
+                        <div>
+                            <div class="destaque-label">Melhor resultado</div>
+                            <strong>{{ melhor.nome_mes }}</strong>
+                            <span class="destaque-valor valor-entrada">{{ brl(melhor.saldo) }}</span>
+                        </div>
+                    </li>
+                    <li>
+                        <span class="destaque-icone saida"><i class="fa-solid fa-arrow-trend-down"></i></span>
+                        <div>
+                            <div class="destaque-label">Pior resultado</div>
+                            <strong>{{ pior.nome_mes }}</strong>
+                            <span class="destaque-valor valor-saida">{{ brl(pior.saldo) }}</span>
+                        </div>
+                    </li>
+                    <li>
+                        <span class="destaque-icone entrada"><i class="fa-solid fa-sack-dollar"></i></span>
+                        <div>
+                            <div class="destaque-label">Maior faturamento</div>
+                            <strong>{{ maior_e.nome_mes }}</strong>
+                            <span class="destaque-valor">{{ brl(maior_e.entradas) }}</span>
+                        </div>
+                    </li>
+                    <li>
+                        <span class="destaque-icone saida"><i class="fa-solid fa-receipt"></i></span>
+                        <div>
+                            <div class="destaque-label">Maior gasto</div>
+                            <strong>{{ maior_s.nome_mes }}</strong>
+                            <span class="destaque-valor">{{ brl(maior_s.saidas) }}</span>
+                        </div>
+                    </li>
+                </ul>
+            {% else %}
+                <p class="empty-message">Sem movimentação em {{ ano }} ainda.</p>
+            {% endif %}
+        </aside>
+
+    </div>
+
+    </section>
+
+    {% if analise %}
+    <section class="secao" id="receitas">
+        <header class="secao-titulo">
+            <h2>Receitas e contratos</h2>
+            <p class="subtitulo">{% if mes %}{{ meses[mes] }} / {{ ano }}{% else %}Ano de {{ ano }}{% endif %}</p>
+        </header>
+
+        <h3 class="analise-card-titulo">
+            <i class="fa-solid fa-wallet"></i> De onde vieram as entradas
+        </h3>
+        {% set icones = {'servicos': 'fa-layer-group', 'personalizados': 'fa-wand-magic-sparkles',
+                         'deslocamento': 'fa-route', 'quebra': 'fa-heart-crack', 'outras': 'fa-coins'} %}
+        <div class="entradas-cards">
+            {% for i in analise.entradas.itens %}
+            <div class="resumo-card entrada-{{ i.chave }}">
+                <div class="resumo-icone"><i class="fa-solid {{ icones[i.chave] }}"></i></div>
+                <div class="resumo-info">
+                    <div class="resumo-label">{{ i.rotulo }}</div>
+                    <div class="resumo-valor">{{ brl(i.valor) }}</div>
+                    <div class="resumo-qtd">{{ i.pct }}% das entradas</div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="card card-flush">
+            <header class="card-head">
+                <h2><i class="fa-solid fa-comment-dollar"></i> Descrição das entradas</h2>
+            </header>
+
+            <div class="tabela-scroll ajustes-scroll">
+                <table class="tabela-principal">
+                    <thead>
+                        <tr>
+                            <th>Data</th>
+                            <th>Contrato</th>
+                            <th>Descrição</th>
+                            <th>Forma</th>
+                            <th class="text-end">Valor</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for l in analise.lancamentos %}
+                        <tr>
+                            <td>{{ l.data.strftime('%d/%m/%Y') if l.data else '—' }}</td>
+                            <td>
+                                {% if l.orcamento %}
+                                    <strong>#{{ "%04d"|format(l.orcamento) }}</strong>
+                                    <div class="text-muted text-xs">{{ l.cliente or '—' }}</div>
+                                {% else %}
+                                    <span class="text-muted">Sem contrato</span>
+                                {% endif %}
+                            </td>
+                            <td class="col-descricao">{{ l.descricao }}</td>
+                            <td>{{ l.forma }}</td>
+                            <td class="text-end valor">{{ brl(l.valor) }}</td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="5" class="empty-message">Sem entradas no período.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card card-flush">
+            <header class="card-head">
+                <h2><i class="fa-solid fa-layer-group"></i> Valor por serviço</h2>
+            </header>
+
+            <div class="tabela-scroll">
+                <table class="tabela-principal">
+                    <thead>
+                        <tr>
+                            <th>Serviço / variação</th>
+                            <th class="text-center">Contratos</th>
+                            <th class="text-center">Qtd.</th>
+                            <th class="text-end">Valor</th>
+                            <th class="col-fluxo">Participação</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for sv in analise.por_servico %}
+                        <tr class="linha-servico">
+                            <td><strong>{{ sv.nome }}</strong></td>
+                            <td class="text-center">{{ sv.contratos }}</td>
+                            <td class="text-center">{{ sv.qtd }}</td>
+                            <td class="text-end valor">{{ brl(sv.valor) }}</td>
+                            <td class="col-fluxo">
+                                <div class="fluxo"><span class="fluxo-barra entrada" style="--w: {{ sv.pct }}"></span></div>
+                                <span class="text-muted text-xs">{{ sv.pct }}%</span>
+                            </td>
+                        </tr>
+                        {% for v in sv.variacoes if sv.variacoes|length > 1 or v.nome != sv.nome %}
+                        <tr class="linha-variacao">
+                            <td>{{ v.nome }}</td>
+                            <td></td>
+                            <td class="text-center">{{ v.qtd }}</td>
+                            <td class="text-end">{{ brl(v.valor) }}</td>
+                            <td class="text-muted text-xs">{{ v.pct }}% do serviço</td>
+                        </tr>
+                        {% endfor %}
+                        {% else %}
+                        <tr><td colspan="5" class="empty-message">Nenhum serviço contratado no período.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card card-flush">
+            <header class="card-head">
+                <h2><i class="fa-solid fa-wand-magic-sparkles"></i> Serviços personalizados</h2>
+                {% if analise.personalizados.qtd %}
+                <span class="text-muted">{{ analise.personalizados.qtd }} contrato{{ 's' if analise.personalizados.qtd != 1 else '' }} · ticket médio {{ brl(analise.personalizados.ticket) }}</span>
+                {% endif %}
+            </header>
+
+            <div class="tabela-scroll">
+                <table class="tabela-principal">
+                    <thead>
+                        <tr>
+                            <th>Nº</th>
+                            <th>Cliente</th>
+                            <th>Evento</th>
+                            <th class="text-center">Data</th>
+                            <th>Descrição</th>
+                            <th class="text-end">Valor</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in analise.personalizados.lista %}
+                        <tr>
+                            <td><strong>#{{ "%04d"|format(p.id) }}</strong></td>
+                            <td>{{ p.cliente }}</td>
+                            <td>{{ p.evento }}</td>
+                            <td class="text-center">{{ p.data.strftime('%d/%m/%Y') if p.data else '—' }}</td>
+                            <td class="text-muted" title="{{ p.descricao }}">{{ p.descricao|truncate(70) }}</td>
+                            <td class="text-end valor">{{ brl(p.valor) }}</td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="6" class="empty-message">Nenhum serviço personalizado no período.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        {% if analise.quebras %}
+        <div class="card card-flush">
+            <header class="card-head">
+                <h2><i class="fa-solid fa-heart-crack"></i> Quebras de contrato</h2>
+            </header>
+
+            <div class="tabela-scroll">
+                <table class="tabela-principal">
+                    <thead>
+                        <tr>
+                            <th>Data</th>
+                            <th>Contrato</th>
+                            <th>Descrição</th>
+                            <th class="text-end">Valor</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for q in analise.quebras %}
+                        <tr>
+                            <td>{{ q.data.strftime('%d/%m/%Y') if q.data else '—' }}</td>
+                            <td>
+                                {% if q.orcamento %}<strong>#{{ "%04d"|format(q.orcamento) }}</strong>{% endif %}
+                                <div class="text-muted text-xs">{{ q.cliente }}</div>
+                            </td>
+                            <td class="text-muted">{{ q.descricao }}</td>
+                            <td class="text-end valor">{{ brl(q.valor) }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+    </section>
+
+    <section class="secao" id="ajustes">
+        <header class="secao-titulo">
+            <h2>Ajustes e equipe</h2>
+            <p class="subtitulo">{% if mes %}{{ meses[mes] }} / {{ ano }}{% else %}Ano de {{ ano }}{% endif %}</p>
+        </header>
+
+        <div class="card card-flush">
+            <header class="card-head">
+                <h2><i class="fa-solid fa-scale-balanced"></i> Ajustes de hora e valor</h2>
+            </header>
+
+            <div class="ajustes-resumo">
+                <div>
+                    <span class="detalhe-label">Ganho potencial</span>
+                    <strong class="valor-entrada">+ {{ brl(analise.ajustes.ganho) }}</strong>
+                </div>
+                <div>
+                    <span class="detalhe-label">Perda potencial</span>
+                    <strong class="valor-saida">− {{ brl(analise.ajustes.perda|abs) }}</strong>
+                </div>
+                <div>
+                    <span class="detalhe-label">Resultado líquido</span>
+                    <strong class="{% if analise.ajustes.saldo >= 0 %}valor-entrada{% else %}valor-saida{% endif %}">
+                        {{ delta(analise.ajustes.saldo) }}
+                    </strong>
+                </div>
+                <div>
+                    <span class="detalhe-label">Só preço vs. tabela</span>
+                    <strong>{{ delta(analise.ajustes.saldo_tabela) }}</strong>
+                </div>
+            </div>
+
+            <div class="tabela-scroll ajustes-scroll">
+                <table class="tabela-principal">
+                    <thead>
+                        <tr>
+                            <th>Nº</th>
+                            <th>Serviço / variação</th>
+                            <th class="text-center">Qtd.</th>
+                            <th class="text-center">Horas</th>
+                            <th class="text-end">Valor unit.</th>
+                            <th class="text-end">Só preço</th>
+                            <th class="text-end">Resultado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for l in analise.ajustes.linhas %}
+                        <tr>
+                            <td>
+                                <strong>#{{ "%04d"|format(l.orcamento) }}</strong>
+                                <div class="text-muted text-xs">{{ l.cliente }}</div>
+                            </td>
+                            <td>
+                                {{ l.servico }}
+                                <div class="text-muted text-xs">{{ l.variacao }}</div>
+                            </td>
+                            <td class="text-center">{{ l.qtd }}</td>
+                            <td class="text-center">
+                                {% if l.horas_tabela is not none and l.horas_cobradas is not none and l.horas_tabela != l.horas_cobradas %}
+                                    <span class="text-muted">{{ l.horas_tabela }}h →</span> <strong>{{ l.horas_cobradas }}h</strong>
+                                {% elif l.horas_cobradas is not none %}
+                                    {{ l.horas_cobradas }}h
+                                {% else %}—{% endif %}
+                            </td>
+                            <td class="text-end">
+                                {% if l.valor_tabela != l.valor_cobrado %}
+                                    <span class="text-muted">{{ brl(l.valor_tabela) }} →</span> <strong>{{ brl(l.valor_cobrado) }}</strong>
+                                {% else %}
+                                    {{ brl(l.valor_cobrado) }}
+                                {% endif %}
+                            </td>
+                            <td class="text-end valor">{{ delta(l.delta_valor) }}</td>
+                            <td class="text-end valor {% if l.resultado >= 0 %}valor-entrada{% else %}valor-saida{% endif %}">
+                                {{ delta(l.resultado) }}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="7" class="empty-message">Nenhum item com horas ou valor alterados no período.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card card-flush">
+            <header class="card-head">
+                <h2><i class="fa-solid fa-hands-helping"></i> Pagamentos a ajudantes</h2>
+            </header>
+
+            <div class="ajustes-resumo">
+                <div>
+                    <span class="detalhe-label">Total pago</span>
+                    <strong class="valor-saida">− {{ brl(analise.ajudantes.total) }}</strong>
+                </div>
+                <div>
+                    <span class="detalhe-label">Pagamentos</span>
+                    <strong>{{ analise.ajudantes.qtd_pagamentos }}</strong>
+                </div>
+                <div>
+                    <span class="detalhe-label">Ajudantes pagos</span>
+                    <strong>{{ analise.ajudantes.qtd_ajudantes }}</strong>
+                </div>
+                <div>
+                    <span class="detalhe-label">Peso nas saídas</span>
+                    <strong>{{ analise.ajudantes.pct_saidas }}%</strong>
+                </div>
+            </div>
+
+            <div class="tabela-scroll">
+                <table class="tabela-principal">
+                    <thead>
+                        <tr>
+                            <th>Ajudante</th>
+                            <th class="text-end">Média por pagamento</th>
+                            <th class="text-end">Total recebido</th>
+                            <th class="col-fluxo">Participação</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for a in analise.ajudantes.lista %}
+                        <tr class="linha-servico">
+                            <td>
+                                <strong>{{ a.nome }}</strong>
+                                {% if not a.ativo %}<span class="badge badge-secondary">Inativo</span>{% endif %}
+                                <div class="text-muted text-xs">
+                                    {{ a.qtd }} pagamento{{ 's' if a.qtd != 1 else '' }}
+                                    {% if a.ultimo %}· último em {{ a.ultimo.strftime('%d/%m/%Y') }}{% endif %}
+                                </div>
+                            </td>
+                            <td class="text-end text-muted">{{ brl(a.media) }}</td>
+                            <td class="text-end valor">{{ brl(a.total) }}</td>
+                            <td class="col-fluxo">
+                                <div class="fluxo"><span class="fluxo-barra saida" style="--w: {{ a.pct }}"></span></div>
+                                <span class="text-muted text-xs">{{ a.pct }}%</span>
+                            </td>
+                        </tr>
+                        {% for l in a.lancamentos %}
+                        <tr class="linha-variacao">
+                            <td class="text-muted">
+                                {{ l.data.strftime('%d/%m/%Y') if l.data else '—' }} · {{ l.forma }}{% if l.descricao %} · {{ l.descricao|truncate(60) }}{% endif %}
+                            </td>
+                            <td></td>
+                            <td class="text-end text-muted">{{ brl(l.valor) }}</td>
+                            <td></td>
+                        </tr>
+                        {% endfor %}
+                        {% else %}
+                        <tr><td colspan="4" class="empty-message">Nenhum pagamento a ajudantes no período.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+    {% endif %}
+
+</div>
+
+<script>
+(function () {
+    const links  = document.querySelectorAll('.secoes-nav a');
+    const secoes = document.querySelectorAll('.secao');
+    const form   = document.querySelector('.filtro-periodo');
+    const destino = form.getAttribute('action');
+
+    function mostrar(id) {
+        if (!document.getElementById(id)) id = 'visao-geral';
+        secoes.forEach(s => { s.hidden = s.id !== id; });
+        links.forEach(a => {
+            const ativo = a.getAttribute('href') === '#' + id;
+            a.classList.toggle('ativo', ativo);
+            if (ativo) a.setAttribute('aria-current', 'page');
+            else a.removeAttribute('aria-current');
+        });
+        form.setAttribute('action', destino + '#' + id);
+    }
+
+    links.forEach(a => a.addEventListener('click', e => {
+        e.preventDefault();
+        const id = a.getAttribute('href').slice(1);
+        history.replaceState(null, '', '#' + id);
+        mostrar(id);
+    }));
+
+    mostrar(location.hash.slice(1));
+})();
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+<script id="dados-grafico" type="application/json">
+{{ dados_grafico|tojson }}
+</script>
+
+<script src="{{ url_for('static', filename='javascript/dashboard.js') }}"></script>
+
+</body>
+</html>

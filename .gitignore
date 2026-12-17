@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Ambiente virtual
+venv/
+.venv/
+env/
+
+# Segredos e configuração local
+.secret_key
+.env
+*.pem
+*.key
+
+# Bancos locais e logs
+*.db
+*.sqlite
+*.sqlite3
+*.log
+
+# Editores e sistema operacional
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

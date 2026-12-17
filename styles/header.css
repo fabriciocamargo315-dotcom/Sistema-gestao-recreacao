@@ -1,0 +1,110 @@
+header {
+    width: 100%;
+    padding: 14px 5%;
+    position: sticky;
+    top: 0;
+    background-color: #c195f0;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+    z-index: 3;
+}
+
+#navbar {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+#nav-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: #9100cf; /* Logo Vermelho */
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+#nav-logo span {
+    font-family: inherit;
+    letter-spacing: 0.5px;
+}
+
+#nav-logo i {
+    font-size: 24px;
+    color: #f0067f; /* Borboleta em Rosa Claro */
+}
+
+/* Logo da empresa: funciona como botão de entrada (link para o login) */
+#nav-login {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: transform .3s ease, filter .3s ease;
+}
+
+#nav-login:hover {
+    transform: translateY(-2px) scale(1.04);
+    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.18));
+}
+
+#nav-login:focus-visible {
+    outline: 3px solid #f0067f;
+    outline-offset: 4px;
+}
+
+#nav-logo-img {
+    display: block;
+    height: 54px;
+    width: auto;
+    max-width: 140px;
+    object-fit: contain;
+}
+
+/* =========================================================
+   RESPONSIVIDADE
+   ========================================================= */
+
+@media (max-width: 768px) {
+    header {
+        padding: 12px 4%;
+    }
+
+    #nav-logo {
+        font-size: 18px;
+        gap: 8px;
+    }
+
+    #nav-logo i {
+        font-size: 20px;
+    }
+
+    #nav-logo-img {
+        height: 46px;
+        max-width: 120px;
+    }
+}
+
+@media (max-width: 480px) {
+    #nav-logo {
+        font-size: 14px;
+        gap: 6px;
+    }
+
+    #nav-logo span {
+        letter-spacing: 0.2px;
+    }
+
+    #nav-logo i {
+        font-size: 18px;
+    }
+
+    #nav-logo-img {
+        height: 40px;
+        max-width: 105px;
+    }
+}

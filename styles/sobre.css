@@ -1,0 +1,389 @@
+
+
+#about {
+    position: relative;
+    overflow: hidden;
+
+    width: 100%;
+    background: linear-gradient(
+        135deg,
+        #702d9b,
+        #57347a,
+        #652f8d,
+        #633c8c,
+        #543989
+    );
+
+    border-radius: 0;
+    margin: 0;
+    padding: 60px 8%;
+    color: #ffffff;
+
+    box-shadow: 0 10px 30px rgba(78, 52, 108, 0.2);
+}
+
+
+/* =========================================================
+   TEXTURA DE MANCHAS / RESPINGOS (CAMADA 1 - SUAVIZADA)
+   ========================================================= */
+
+#about::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200' viewBox='0 0 200 200'%3E%3Cg fill='%231d042e'%3E%3Ccircle cx='15' cy='22' r='6' opacity='.6'/%3E%3Ccircle cx='28' cy='14' r='10' opacity='.7'/%3E%3Ccircle cx='35' cy='30' r='5' opacity='.4'/%3E%3Ccircle cx='62' cy='52' r='13' opacity='.65'/%3E%3Ccircle cx='52' cy='68' r='7' opacity='.45'/%3E%3Ccircle cx='80' cy='24' r='8' opacity='.5'/%3E%3Ccircle cx='105' cy='40' r='11' opacity='.6'/%3E%3Ccircle cx='122' cy='18' r='6' opacity='.35'/%3E%3Ccircle cx='148' cy='46' r='14' opacity='.7'/%3E%3Ccircle cx='162' cy='26' r='7' opacity='.45'/%3E%3Ccircle cx='185' cy='58' r='9' opacity='.55'/%3E%3Ccircle cx='18' cy='85' r='12' opacity='.65'/%3E%3Ccircle cx='42' cy='96' r='7' opacity='.4'/%3E%3Ccircle cx='70' cy='80' r='9' opacity='.5'/%3E%3Ccircle cx='92' cy='104' r='15' opacity='.7'/%3E%3Ccircle cx='118' cy='88' r='8' opacity='.45'/%3E%3Ccircle cx='138' cy='108' r='11' opacity='.6'/%3E%3Ccircle cx='168' cy='92' r='6' opacity='.35'/%3E%3Ccircle cx='188' cy='118' r='10' opacity='.65'/%3E%3Ccircle cx='28' cy='140' r='8' opacity='.45'/%3E%3Ccircle cx='50' cy='158' r='13' opacity='.7'/%3E%3Ccircle cx='75' cy='132' r='6' opacity='.35'/%3E%3Ccircle cx='100' cy='162' r='10' opacity='.55'/%3E%3Ccircle cx='128' cy='146' r='7' opacity='.4'/%3E%3Ccircle cx='152' cy='172' r='12' opacity='.65'/%3E%3Ccircle cx='176' cy='152' r='8' opacity='.5'/%3E%3Ccircle cx='20' cy='185' r='9' opacity='.55'/%3E%3Ccircle cx='65' cy='190' r='7' opacity='.4'/%3E%3Ccircle cx='112' cy='188' r='11' opacity='.6'/%3E%3Ccircle cx='188' cy='188' r='7' opacity='.4'/%3E%3C/g%3E%3C/svg%3E");
+
+    background-repeat: repeat;
+    background-size: 180px 180px;
+    opacity: 0.28; /* Opacidade reduzida para não atrapalhar a leitura */
+
+    pointer-events: none;
+    z-index: 0;
+}
+
+
+/* =========================================================
+   TEXTURA DE MANCHAS / RESPINGOS (CAMADA 2 - SUAVIZADA)
+   ========================================================= */
+
+#about::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200' viewBox='0 0 200 200'%3E%3Cg fill='%2312011f'%3E%3Ccircle cx='15' cy='22' r='6' opacity='.6'/%3E%3Ccircle cx='28' cy='14' r='10' opacity='.7'/%3E%3Ccircle cx='35' cy='30' r='5' opacity='.4'/%3E%3Ccircle cx='62' cy='52' r='13' opacity='.65'/%3E%3Ccircle cx='52' cy='68' r='7' opacity='.45'/%3E%3Ccircle cx='80' cy='24' r='8' opacity='.5'/%3E%3Ccircle cx='105' cy='40' r='11' opacity='.6'/%3E%3Ccircle cx='122' cy='18' r='6' opacity='.35'/%3E%3Ccircle cx='148' cy='46' r='14' opacity='.7'/%3E%3Ccircle cx='162' cy='26' r='7' opacity='.45'/%3E%3Ccircle cx='185' cy='58' r='9' opacity='.55'/%3E%3Ccircle cx='18' cy='85' r='12' opacity='.65'/%3E%3Ccircle cx='42' cy='96' r='7' opacity='.4'/%3E%3Ccircle cx='70' cy='80' r='9' opacity='.5'/%3E%3Ccircle cx='92' cy='104' r='15' opacity='.7'/%3E%3Ccircle cx='118' cy='88' r='8' opacity='.45'/%3E%3Ccircle cx='138' cy='108' r='11' opacity='.6'/%3E%3Ccircle cx='168' cy='92' r='6' opacity='.35'/%3E%3Ccircle cx='188' cy='118' r='10' opacity='.65'/%3E%3Ccircle cx='28' cy='140' r='8' opacity='.45'/%3E%3Ccircle cx='50' cy='158' r='13' opacity='.7'/%3E%3Ccircle cx='75' cy='132' r='6' opacity='.35'/%3E%3Ccircle cx='100' cy='162' r='10' opacity='.55'/%3E%3Ccircle cx='128' cy='146' r='7' opacity='.4'/%3E%3Ccircle cx='152' cy='172' r='12' opacity='.65'/%3E%3Ccircle cx='176' cy='152' r='8' opacity='.5'/%3E%3Ccircle cx='20' cy='185' r='9' opacity='.55'/%3E%3Ccircle cx='65' cy='190' r='7' opacity='.4'/%3E%3Ccircle cx='112' cy='188' r='11' opacity='.6'/%3E%3Ccircle cx='188' cy='188' r='7' opacity='.4'/%3E%3C/g%3E%3C/svg%3E");
+
+    background-repeat: repeat;
+    background-size: 120px 120px;
+    background-position: 45px 35px;
+    opacity: 0.10; /* Opacidade bem sutil para profundidade */
+
+    pointer-events: none;
+    z-index: 0;
+}
+
+
+/* =========================================================
+   CONTEÚDO DA SEÇÃO
+   ========================================================= */
+
+#about > * {
+    position: relative;
+    z-index: 1;
+}
+
+
+/* =========================================================
+   BLOCOS DE TEXTO
+   ========================================================= */
+
+.about-text-block {
+    text-align: left;
+    max-width: 950px;
+    margin: 0 auto 40px auto;
+}
+
+.about-text-block h3 {
+    font-size: 2.2rem;
+    color: #ffffff;
+    margin-bottom: 12px;
+    font-weight: 700;
+}
+
+.about-text-block h3 span {
+    color: #f0067f;
+}
+
+.about-text-block p {
+    color: #ffffff; /* Texto em branco puro para contraste máximo */
+    font-size: 1.2rem;
+    line-height: 1.8;
+}
+
+
+.section-title.light {
+    text-align: center;
+    margin-top: 50px;
+    margin-bottom: 36px;
+}
+
+.section-title.light h2 {
+    font-size: 2.2rem;
+    color: #ffffff;
+    margin-bottom: 8px;
+}
+
+.section-title.light h2 span {
+    color: #f0067f;
+}
+
+.section-title.light p {
+    color: #e2d5f1;
+    font-size: 1.05rem;
+}
+
+
+/* =========================================================
+   GRID DAS CAIXAS
+   ========================================================= */
+
+.about-grid {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fit,
+        minmax(260px, 1fr)
+    );
+
+    gap: 24px;
+}
+
+
+/* =========================================================
+   CARDS
+   ========================================================= */
+
+.about-card {
+    background: rgba(255, 255, 255, 0.12);
+
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+
+    border: 1px solid rgba(255, 255, 255, 0.2);
+
+    padding: 32px 24px;
+
+    border-radius: 24px;
+
+    text-align: center;
+
+    transition:
+        transform 0.3s ease,
+        background 0.3s ease,
+        border-color 0.3s ease,
+        box-shadow 0.3s ease;
+}
+
+
+/* =========================================================
+   HOVER DOS CARDS
+   ========================================================= */
+
+.about-card:hover {
+    transform: translateY(-6px);
+
+    background: rgba(255, 255, 255, 0.18);
+
+    border-color: rgba(240, 6, 127, 0.6);
+
+    box-shadow:
+        0 12px 28px rgba(0, 0, 0, 0.2);
+}
+
+
+/* =========================================================
+   ÍCONES
+   ========================================================= */
+
+.about-icon {
+    width: 60px;
+    height: 60px;
+
+    background-color: #f0067f;
+
+    color: #ffffff;
+
+    border-radius: 18px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 1.5rem;
+
+    margin: 0 auto 20px auto;
+
+    box-shadow:
+        0 6px 15px rgba(240, 6, 127, 0.4);
+}
+
+
+/* =========================================================
+   TÍTULO DOS CARDS
+   ========================================================= */
+
+.about-card h3 {
+    font-size: 1.4rem;
+
+    color: #ffffff;
+
+    margin-bottom: 12px;
+
+    font-weight: 700;
+}
+
+
+/* =========================================================
+   TEXTO DOS CARDS
+   ========================================================= */
+
+.about-card p {
+    color: #f3e8ff;
+
+    font-size: 0.95rem;
+
+    line-height: 1.6;
+}
+
+
+/* =========================================================
+   LISTA DE VALORES
+   ========================================================= */
+
+.values-list {
+    list-style: none;
+
+    padding: 0;
+    margin: 0;
+
+    text-align: left;
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 10px;
+}
+
+.values-list li {
+    color: #f3e8ff;
+
+    font-size: 0.95rem;
+
+    display: flex;
+    align-items: center;
+
+    gap: 10px;
+}
+
+.values-list li i {
+    color: #adcfff;
+
+    font-size: 0.85rem;
+
+    background: rgba(173, 207, 255, 0.2);
+
+    padding: 6px;
+
+    border-radius: 50%;
+}
+
+
+/* =========================================================
+   RESPONSIVIDADE
+   ========================================================= */
+
+@media (max-width: 768px) {
+
+    #about {
+        padding: 50px 6%;
+    }
+
+    .about-text-block h3 {
+        font-size: 1.8rem;
+    }
+
+    .about-text-block p {
+        font-size: 1.05rem;
+        line-height: 1.7;
+    }
+
+    .section-title.light h2 {
+        font-size: 1.8rem;
+    }
+
+    .section-title.light p {
+        font-size: 1rem;
+    }
+
+    /* 2 cards por linha */
+    .about-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px;
+    }
+
+    /* o 3º card (Valores) ocupa a linha inteira para não ficar torto */
+    .about-grid .values-card {
+        grid-column: 1 / -1;
+    }
+
+    .about-card {
+        padding: 22px 14px;
+    }
+
+    .about-card h3 {
+        font-size: 1.15rem;
+    }
+
+    .about-card p {
+        font-size: 0.88rem;
+    }
+}
+
+
+/* =========================================================
+   CELULARES PEQUENOS
+   ========================================================= */
+
+@media (max-width: 480px) {
+
+    #about {
+        padding: 40px 5%;
+    }
+
+    .about-text-block {
+        margin-bottom: 30px;
+    }
+
+    .about-text-block h3 {
+        font-size: 1.6rem;
+    }
+
+    .about-text-block p {
+        font-size: 1rem;
+    }
+
+    .section-title.light {
+        margin-top: 35px;
+        margin-bottom: 28px;
+    }
+
+    .section-title.light h2 {
+        font-size: 1.6rem;
+    }
+
+    .about-grid {
+        gap: 12px;
+    }
+
+    .about-card {
+        padding: 18px 12px;
+        border-radius: 18px;
+    }
+
+    .about-card h3 {
+        font-size: 1.05rem;
+    }
+
+    .about-card p {
+        font-size: 0.8rem;
+        line-height: 1.5;
+    }
+
+    .about-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        font-size: 1.3rem;
+        margin-bottom: 14px;
+    }
+}

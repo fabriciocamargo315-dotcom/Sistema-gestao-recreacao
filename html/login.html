@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>Entrar</title>
+  <style>
+    :root { --bg:#f4f5f7; --card:#fff; --txt:#1c1c1e; --muted:#6b7280; --bd:#d1d5db; --pri:#4f46e5; --err:#b91c1c; }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg:#16171a; --card:#212328; --txt:#f3f4f6; --muted:#9ca3af; --bd:#3a3d45; --pri:#818cf8; --err:#f87171; }
+    }
+    * { box-sizing: border-box; }
+    body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center;
+           background:var(--bg); color:var(--txt); font-family:system-ui,sans-serif; }
+    form { width:min(360px,92vw); background:var(--card); padding:28px; border-radius:12px;
+           border:1px solid var(--bd); }
+    h1 { margin:0 0 4px; font-size:1.3rem; }
+    p.sub { margin:0 0 20px; color:var(--muted); font-size:.9rem; }
+    label { display:block; font-size:.85rem; margin:12px 0 4px; }
+    input { width:100%; padding:10px; border-radius:8px; border:1px solid var(--bd);
+            background:transparent; color:var(--txt); font-size:1rem; }
+    button { width:100%; margin-top:20px; padding:11px; border:0; border-radius:8px;
+             background:var(--pri); color:#fff; font-size:1rem; cursor:pointer; }
+    .erro { margin-top:14px; color:var(--err); font-size:.9rem; }
+    a.voltar { display:block; margin-top:10px; padding:11px; border-radius:8px; text-align:center;
+               border:1px solid var(--bd); color:var(--txt); text-decoration:none; font-size:1rem; }
+    a.voltar:hover { border-color:var(--pri); color:var(--pri); }
+  </style>
+  <script>
+
+    if (window.top !== window.self) { window.top.location.href = window.location.href; }
+  </script>
+</head>
+<body>
+  <form method="post" action="{{ url_for('login') }}" autocomplete="off">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <h1>Painel</h1>
+    <p class="sub">Acesso restrito</p>
+    <label for="nome">Usuário</label>
+    <input id="nome" name="nome" required autofocus>
+    <label for="senha">Senha</label>
+    <input id="senha" name="senha" type="password" required>
+    <button type="submit">Entrar</button>
+    <a class="voltar" href="{{ url_for('index') }}">Voltar</a>
+    {% if erro %}<div class="erro">{{ erro }}</div>{% endif %}
+  </form>
+</body>
+</html>

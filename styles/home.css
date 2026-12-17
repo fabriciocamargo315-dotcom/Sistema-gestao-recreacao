@@ -1,0 +1,179 @@
+#home {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: calc(100vh - 91px);
+    position: relative;
+}
+
+#cta {
+    width: 45%;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    z-index: 2;
+}
+
+#cta .title {
+    font-size: 4rem;
+    color: #1A1A1A;
+    line-height: 1.15;
+}
+
+#cta span {
+    color: #f0067f;
+}
+
+#cta .description {
+    font-size: 1.2rem;
+    color: #4A4A4A;
+}
+
+.shape {
+    background-color: #c195f0;
+    opacity: 0.88;
+    width: 50%;
+    height: 100%;
+    position: absolute;
+    border-radius: 40% 30% 0% 20%;
+    top: 0;
+    right: 0;
+    z-index: 1;
+}
+
+#banner {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 50%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+    padding: 20px;
+}
+
+/* Grid 2x2 sempre quadrado e proporcional */
+.image-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    width: min(470px, 100%);
+    aspect-ratio: 1 / 1;
+}
+
+.image-grid img {
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    object-fit: cover;
+    border-radius: 16px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    cursor: pointer;
+    transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1),
+                box-shadow 0.4s cubic-bezier(0.25, 1, 0.5, 1),
+                filter 0.4s ease;
+    /* "backwards" em vez de "forwards": não bloqueia o hover depois */
+    animation: surgimentoSuave 0.8s cubic-bezier(0.25, 1, 0.5, 1) backwards;
+}
+
+.image-grid img:hover {
+    transform: translateY(-8px) scale(1.03);
+    box-shadow: 0 16px 30px rgba(0, 0, 0, 0.2);
+    filter: brightness(1.05);
+}
+
+/* Efeito cascata */
+.image-grid img:nth-child(1) { animation-delay: 0.1s; }
+.image-grid img:nth-child(2) { animation-delay: 0.25s; }
+.image-grid img:nth-child(3) { animation-delay: 0.4s; }
+.image-grid img:nth-child(4) { animation-delay: 0.55s; }
+
+@keyframes surgimentoSuave {
+    from {
+        opacity: 0;
+        transform: translateY(40px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ========== RESPONSIVO ========== */
+
+/* Tablet e celular: empilha texto e imagens */
+@media (max-width: 992px) {
+    #home {
+        flex-direction: column;
+        justify-content: flex-start;
+        gap: 32px;
+        min-height: auto;
+        padding: 32px 8%; /* mantém as margens laterais (antes estava 0) */
+    }
+
+    #cta {
+        width: 100%;
+        align-items: center;
+        text-align: center;
+    }
+
+    #cta .title {
+        font-size: clamp(2rem, 8vw, 2.8rem);
+        overflow-wrap: break-word;
+    }
+
+    #cta .description {
+        font-size: clamp(1rem, 3.6vw, 1.15rem);
+        line-height: 1.6;
+        max-width: 560px;
+    }
+
+    /* Banner deixa de ser absoluto e vira bloco com a mesma cor roxa do .shape */
+    .shape {
+        display: none;
+    }
+
+    #banner {
+        position: relative;
+        width: 100%;
+        height: auto;
+        padding: 24px;
+        background-color: rgba(193, 149, 240, 0.88); /* mesmo roxo (#c195f0) do .shape */
+        border-radius: 24px;
+    }
+}
+
+/* Celulares pequenos */
+@media (max-width: 480px) {
+    #home {
+        padding: 24px 6%;
+        gap: 24px;
+    }
+
+    #cta {
+        gap: 18px;
+    }
+
+    #cta .title {
+        font-size: clamp(1.8rem, 9vw, 2.2rem);
+    }
+
+    #cta .description {
+        font-size: 0.95rem;
+    }
+
+    #banner {
+        padding: 14px;
+        border-radius: 18px;
+    }
+
+    .image-grid {
+        gap: 8px;
+    }
+
+    .image-grid img {
+        border-radius: 12px;
+    }
+}

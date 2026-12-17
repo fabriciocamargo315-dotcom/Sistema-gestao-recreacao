@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="color-scheme" content="dark">
+    <style>html,body{background:#0a0f1a;margin:0}</style>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Novo Orçamento</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles/tokens.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles/novo_orcamento.css') }}">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+</head>
+<body>
+
+<main class="pagina-orcamento">
+    <h1 class="titulo-pagina">Montar Orçamento</h1>
+
+    <form action="{{ url_for('orcamento.gerar_previa') }}" method="POST" id="form-orcamento" class="form-orcamento" novalidate>
+
+        <section class="secao">
+            <header class="secao-header">
+                <h2 class="secao-titulo"><span class="secao-icone">👤</span> Cliente</h2>
+                <a href="{{ url_for('cliente.cadastrar') }}" class="btn btn-outline-primary btn-sm">+ Novo Cliente</a>
+            </header>
+            <div class="campo">
+                <input type="text" id="filtro-cliente" class="form-control" placeholder="🔍 Buscar cliente por nome ou documento...">
+            </div>
+            <div class="tabela-wrapper">
+                <table class="tabela-clientes">
+                    <thead>
+                        <tr>
+                            <th class="col-check"></th>
+                            <th>Nome</th>
+                            <th>Documento</th>
+                            <th>Telefone</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lista-clientes">
+                        {% for c in clientes %}
+                        <tr class="linha-cliente" data-busca="{{ (c.nome ~ ' ' ~ c.documento)|lower }}">
+                            <td class="col-check">
+                                <input class="radio-cliente" type="radio" name="cliente_id" value="{{ c.id }}" required>
+                            </td>
+                            <td>{{ c.nome }}</td>
+                            <td>{{ c.documento }}</td>
+                            <td>{{ c.telefone or '—' }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="secao">
+            <header class="secao-header">
+                <h2 class="secao-titulo"><span class="secao-icone">📅</span> Evento</h2>
+            </header>
+            <div class="form-grid">
+                <div class="campo col-full">
+                    <label for="eventoTitulo">Título <span class="obrigatorio">*</span></label>
+                    <input type="text" id="eventoTitulo" name="eventoTitulo" class="form-control" maxlength="150" required>
+                </div>
+                <div class="campo col-full">
+                    <label for="eventoLocal">Local</label>
+                    <input type="text" id="eventoLocal" name="eventoLocal" class="form-control" maxlength="255">
+                </div>
+                <div class="campo col-1-3">
+                    <label for="dataEvento">Data <span class="obrigatorio">*</span></label>
+                    <input type="date" id="dataEvento" name="dataEvento" class="form-control" required>
+                </div>
+                <div class="campo col-1-3">
+                    <label for="horarioInicio">Início</label>
+                    <input type="time" id="horarioInicio" name="horarioInicio" class="form-control">
+                </div>
+                <div class="campo col-1-3">
+                    <label for="horarioFim">Fim</label>
+                    <input type="time" id="horarioFim" name="horarioFim" class="form-control">
+                </div>
+
+                <div class="campo col-1-2">
+                    <label for="distanciaKm">Distância (KM)</label>
+                    <input type="number" id="distanciaKm" name="distanciaKm" class="form-control" step="0.01" min="0" placeholder="Ex: 35.5">
+                </div>
+                <div class="campo col-1-2">
+                    <label for="valorPorKm">Valor por KM (R$)</label>
+                    <input type="number" id="valorPorKm" name="valorPorKm" class="form-control" step="0.01" min="0" value="1.00">
+                </div>
+
+                <div class="campo col-full">
+                    <label for="observacoes">Observações logísticas</label>
+                    <textarea id="observacoes" name="observacoes" class="form-control" rows="2" maxlength="1000"></textarea>
+                </div>
+            </div>
+        </section>
+
+        <section class="secao">
+            <header class="secao-header">
+                <h2 class="secao-titulo"><span class="secao-icone">🧩</span> Tipo de Orçamento</h2>
+            </header>
+            <div class="tipo-orcamento-toggle">
+                <label class="tipo-orcamento-opcao ativo">
+                    <input type="radio" name="tipo_orcamento" value="PADRAO" checked>
+                    <span><i class="fa-solid fa-list-check"></i> Serviços cadastrados</span>
+                </label>
+                <label class="tipo-orcamento-opcao">
+                    <input type="radio" name="tipo_orcamento" value="PERSONALIZADO">
+                    <span><i class="fa-solid fa-wand-magic-sparkles"></i> Serviço personalizado</span>
+                </label>
+            </div>
+        </section>
+
+        <div id="bloco-padrao">
+            <section class="secao">
+                <header class="secao-header">
+                    <h2 class="secao-titulo"><span class="secao-icone">🛠️</span> Serviços disponíveis</h2>
+                </header>
+
+                {% if servicos %}
+                    <div class="lista-servicos" id="lista-servicos">
+                        {% for servico in servicos %}
+                        <div class="servico-item" data-servico-id="{{ servico.id }}">
+                            <button type="button" class="cabecalho-servico">
+                                <span class="servico-info">
+                                    <strong>{{ servico.nome }}</strong>
+                                    {% if servico.descricao %}<span class="servico-descricao">— {{ servico.descricao }}</span>{% endif %}
+                                </span>
+                                <span class="badge badge-primary">{{ servico.precos|length }} faixa(s)</span>
+                            </button>
+
+                            <div class="faixas-servico d-none">
+                                {% if servico.precos %}
+                                    <table class="tabela-faixas">
+                                        <thead>
+                                            <tr>
+                                                <th>Variação</th>
+                                                <th class="text-center">Crianças</th>
+                                                <th class="text-center">Horas</th>
+                                                <th class="text-center">Limite</th>
+                                                <th class="text-end">Valor</th>
+                                                <th class="text-center col-acao">Ação</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for preco in servico.precos %}
+                                            <tr data-preco-id="{{ preco.id }}"
+                                                data-servico="{{ servico.nome }}"
+                                                data-variacao="{{ preco.descricaoVariacao or 'Padrão' }}"
+                                                data-valor="{{ preco.valor }}"
+                                                data-horas="{{ preco.horasDuracao or 0 }}">
+                                                <td>{{ preco.descricaoVariacao or 'Padrão' }}</td>
+                                                <td class="text-center">
+                                                    {% if preco.qtdCriancasMin or preco.qtdCriancasMax %}
+                                                        {{ preco.qtdCriancasMin or '?' }}–{{ preco.qtdCriancasMax or '?' }}
+                                                    {% else %}—{% endif %}
+                                                </td>
+                                                <td class="text-center">
+                                                    {% if servico.permitePersonalizacao %}
+                                                        <input type="number" class="form-control form-control-sm text-center input-horas-custom"
+                                                               value="{{ preco.horasDuracao or 0 }}" min="0" max="24" style="width: 60px; display: inline-block;">
+                                                    {% else %}
+                                                        <span class="horas-fixas">{{ preco.horasDuracao or '—' }}</span>
+                                                    {% endif %}
+                                                </td>
+                                                <td class="text-center">{{ preco.limiteUnidades or '—' }}</td>
+
+                                                <td class="text-end">
+                                                    {% if servico.permitePersonalizacao %}
+                                                        <input type="text" class="form-control form-control-sm text-end input-valor-custom"
+                                                               value="{{ "%.2f"|format(preco.valor)|replace('.', ',') }}" style="width: 100px; display: inline-block;">
+                                                    {% else %}
+                                                        <span class="valor-fixo">R$ {{ "%.2f"|format(preco.valor)|replace('.', ',') }}</span>
+                                                    {% endif %}
+                                                </td>
+
+                                                <td class="text-center">
+                                                    <div class="grupo-adicionar">
+                                                        <input type="number" class="input-qtd" value="1" min="1" max="999" style="width: 50px;">
+                                                        <button type="button" class="btn-adicionar">Adicionar</button>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                {% else %}
+                                    <p class="empty-message">Nenhuma faixa cadastrada.</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="alerta alerta-info">Nenhum serviço cadastrado ainda.</div>
+                {% endif %}
+            </section>
+
+            <section class="secao">
+                <header class="secao-header">
+                    <h2 class="secao-titulo"><span class="secao-icone">🧾</span> Itens do orçamento</h2>
+                </header>
+
+                <table class="tabela-itens">
+                    <thead>
+                        <tr>
+                            <th>Serviço</th>
+                            <th>Variação</th>
+                            <th class="text-center col-qtd">Qtd</th>
+                            <th class="text-center">Horas Totais</th>
+                            <th class="text-end col-valor">Unitário</th>
+                            <th class="text-end col-valor">Subtotal</th>
+                            <th class="col-remover"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="corpo-itens">
+                        <tr id="linha-vazia">
+                            <td colspan="7" class="empty-message">Nenhum item adicionado.</td>
+                        </tr>
+                    </tbody>
+                    <tfoot>
+                        <tr class="linha-total">
+                            <td colspan="5" class="text-end"><strong>Total</strong></td>
+                            <td class="text-end"><strong id="total-geral">R$ 0,00</strong></td>
+                            <td></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </section>
+        </div>
+
+        <section class="secao" id="bloco-personalizado" style="display:none;">
+            <header class="secao-header">
+                <h2 class="secao-titulo"><span class="secao-icone">✏️</span> Serviço Personalizado</h2>
+            </header>
+            <div class="form-grid">
+                <div class="campo col-full">
+                    <label for="descricao_personalizada">Descrição do serviço combinado <span class="obrigatorio">*</span></label>
+                    <textarea id="descricao_personalizada" name="descricao_personalizada" class="form-control" rows="5" maxlength="1000"></textarea>
+                </div>
+                <div class="campo col-1-2">
+                    <label for="valor_personalizado">Valor final combinado (R$) <span class="obrigatorio">*</span></label>
+                    <input type="text" id="valor_personalizado" name="valor_personalizado" class="form-control" inputmode="numeric" placeholder="0,00">
+                </div>
+            </div>
+        </section>
+
+        <div class="acoes-form">
+            <button type="submit" name="acao" value="salvar" class="btn btn-primary btn-lg">Salvar Orçamento</button>
+            <button type="submit" name="acao" value="salvar_pdf" class="btn btn-outline-primary btn-lg" onclick="document.getElementById('form-orcamento').target='iframe-pdf';">Salvar + Gerar PDF</button>
+        </div>
+    </form>
+</main>
+
+<iframe name="iframe-pdf" id="iframe-pdf" style="position: fixed; left: -10000px; top: 0; width: 900px; height: 700px; border: 0;"></iframe>
+<script src="{{ url_for('static', filename='javascript/csrf.js') }}"></script>
+
+<script src="{{ url_for('static', filename='javascript/novo_orcamento.js') }}"></script>
+</body>
+</html>

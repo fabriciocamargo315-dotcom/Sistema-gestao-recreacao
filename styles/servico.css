@@ -1,0 +1,427 @@
+
+
+#pacotes {
+    position: relative;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: stretch;
+    gap: 40px;
+    width: 100%;
+    padding: 80px 5%;
+    margin: 0;
+    overflow: hidden;
+    z-index: 1;
+}
+
+/* 1. Faixa de FORA / BAIXO (z-index: -2): Roxo #6b3594 */
+#pacotes::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 1000' preserveAspectRatio='none'%3E%3Cpath d='M 0 0 C 300 100, 300 500, 1000 800 L 1000 1000 L 0 1000 Z' fill='%236b3594'/%3E%3C/svg%3E");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    z-index: -2;
+    pointer-events: none;
+}
+
+/* 2. Faixa do CENTRO / CIMA (z-index: -1): Orquídea #ba55d3 */
+#pacotes::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 1000' preserveAspectRatio='none'%3E%3Cpath d='M 0 0 C 300 100, 300 500, 1000 800 L 1000 500 C 300 200, 300 -200, 0 -200 Z' fill='%23ba55d3'/%3E%3C/svg%3E");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    z-index: -1;
+    pointer-events: none;
+}
+
+/* 2 cards por linha */
+.package-card {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    width: calc((100% - 40px) / 2);
+    max-width: 560px;
+    background-color: #2e1065;
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+}
+
+.packages-empty {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    text-align: center;
+    color: #ffffff;
+}
+
+/* =========================================================
+   TOPO: NOME E DESCRIÇÃO
+   ========================================================= */
+
+.package-details {
+    padding: 28px 28px 22px;
+    color: #ffffff;
+}
+
+.package-title {
+    font-size: 1.5rem;
+    font-weight: 800;
+    letter-spacing: 1px;
+    line-height: 1.25;
+    margin-bottom: 10px;
+    color: #ffffff;
+    text-transform: uppercase;
+
+    /* até 2 linhas, altura sempre reservada */
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    min-height: 2.5em;
+}
+
+.package-description {
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: #e2d5f1;
+
+    /* até 3 linhas, altura sempre reservada */
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    min-height: 4.8em;
+}
+
+/* =========================================================
+   BASE: INVESTIMENTO
+   ========================================================= */
+
+.package-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 24px 28px 28px;
+    background-color: #581c87;
+    color: #ffffff;
+}
+
+.info-label {
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: #ffffff;
+    border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+    padding-bottom: 8px;
+}
+
+/* Abas das variações */
+.variation-tabs {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.variation-tabs::-webkit-scrollbar {
+    display: none;
+}
+
+.variation-tab {
+    flex: 0 0 auto;
+    padding: 7px 16px;
+    background: rgba(255, 255, 255, 0.08);
+    color: #f3e8ff;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 999px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+.variation-tab:hover {
+    background: rgba(255, 255, 255, 0.16);
+}
+
+.variation-tab.active {
+    background: #f0067f;
+    border-color: #f0067f;
+    color: #ffffff;
+}
+
+/* Painéis empilhados na mesma célula: a altura é a do maior,
+   então trocar de aba nunca "pula" o card */
+.variation-panels {
+    display: grid;
+    min-height: 9.5rem;
+    padding: 16px 18px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 16px;
+}
+
+.variation-panel {
+    grid-area: 1 / 1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+.variation-panel.active {
+    visibility: visible;
+    opacity: 1;
+}
+
+.price-value {
+    color: #ffcb45;
+    font-size: 1.6rem;
+    line-height: 1.1;
+    white-space: nowrap;
+}
+
+.price-empty {
+    color: #f3e8ff;
+    font-size: 0.95rem;
+}
+
+.details-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 0;
+    margin: 0;
+}
+
+.details-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    font-size: 0.92rem;
+    line-height: 1.4;
+    color: #f3e8ff;
+}
+
+.details-list i {
+    color: #f0067f;
+    font-size: 1rem;
+    margin-top: 2px;
+    width: 20px;
+    text-align: center;
+}
+
+/* Faixa de personalização: o espaço existe mesmo quando não há faixa */
+.package-extra {
+    min-height: 50px;
+    display: flex;
+    align-items: center;
+}
+
+.customization-banner {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    background: linear-gradient(90deg, rgba(240, 6, 127, 0.15) 0%, rgba(240, 6, 127, 0.05) 100%);
+    border: 1px solid rgba(240, 6, 127, 0.4);
+    color: #ffb3d1;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+.customization-banner i {
+    color: #f0067f;
+    font-size: 1.1rem;
+}
+
+/* Botão WhatsApp (sempre colado no fim do card) */
+.package-info .btn-default {
+    margin-top: auto;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 14px 20px;
+    background-color: #f0067f;
+    color: #ffffff;
+    border-radius: 14px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 1rem;
+    transition: background 0.3s ease, transform 0.2s ease;
+    border: none;
+    cursor: pointer;
+}
+
+.package-info .btn-default:hover {
+    background-color: #d0056e;
+    transform: translateY(-2px);
+}
+
+/* =========================================================
+   RESPONSIVIDADE
+   ========================================================= */
+
+@media (max-width: 1100px) {
+    #pacotes {
+        gap: 24px;
+    }
+
+    .package-card {
+        width: calc((100% - 24px) / 2);
+    }
+
+    .package-details,
+    .package-info {
+        padding-left: 22px;
+        padding-right: 22px;
+    }
+
+    .package-title {
+        font-size: 1.3rem;
+    }
+}
+
+/* Celular: 2 por linha, compacto, botão só com ícone */
+@media (max-width: 850px) {
+    #pacotes {
+        padding: 30px 3%;
+        gap: 12px;
+    }
+
+    .package-card {
+        width: calc((100% - 12px) / 2);
+        max-width: none;
+        border-radius: 16px;
+    }
+
+    .package-details {
+        padding: 16px 12px 12px;
+    }
+
+    .package-title {
+        font-size: 0.95rem;
+        letter-spacing: 0.5px;
+        margin-bottom: 6px;
+        overflow-wrap: anywhere;
+    }
+
+    .package-description {
+        font-size: 0.75rem;
+        line-height: 1.5;
+        min-height: 4.5em;
+    }
+
+    .package-info {
+        padding: 14px 12px 16px;
+        gap: 10px;
+    }
+
+    .info-label {
+        font-size: 0.78rem;
+        letter-spacing: 0.5px;
+        padding-bottom: 6px;
+    }
+
+    .variation-tabs {
+        gap: 6px;
+    }
+
+    .variation-tab {
+        padding: 5px 10px;
+        font-size: 0.7rem;
+    }
+
+    .variation-panels {
+        min-height: 12.5rem;
+        padding: 10px;
+        border-radius: 12px;
+    }
+
+    .variation-panel {
+        gap: 8px;
+    }
+
+    .price-value {
+        font-size: 1.1rem;
+    }
+
+    .details-list {
+        gap: 6px;
+    }
+
+    .details-list li {
+        font-size: 0.72rem;
+        gap: 7px;
+        line-height: 1.35;
+    }
+
+    .details-list i {
+        font-size: 0.8rem;
+        width: 14px;
+        margin-top: 1px;
+    }
+
+    .package-extra {
+        min-height: 58px;
+    }
+
+    .customization-banner {
+        justify-content: center;
+        text-align: center;
+        gap: 6px;
+        padding: 6px 8px;
+        font-size: 0.66rem;
+        border-radius: 6px;
+    }
+
+    .customization-banner i {
+        font-size: 0.85rem;
+    }
+
+    .package-info .btn-default {
+        padding: 10px;
+        border-radius: 10px;
+        font-size: 1.3rem;
+    }
+
+    .package-info .btn-default .btn-text {
+        display: none;
+    }
+}
+
+@media (max-width: 400px) {
+    .package-title {
+        font-size: 0.85rem;
+    }
+
+    .package-details,
+    .package-info {
+        padding-left: 10px;
+        padding-right: 10px;
+    }
+}

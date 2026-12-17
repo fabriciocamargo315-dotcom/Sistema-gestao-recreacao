@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="color-scheme" content="dark">
+    <style>html,body{background:#0a0f1a;margin:0}</style>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Empresa Exemplo - Gestão de Ajudantes</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles/tokens.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles/cadastro_ajudante.css') }}">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+</head>
+<body>
+
+<main class="container-frame">
+
+    <div class="submenu-tabs">
+        <button class="tab-btn active" onclick="openTab(event, 'tab-lista')">
+            <i class="fas fa-users"></i> Lista de Ajudantes
+        </button>
+        <button class="tab-btn" onclick="openTab(event, 'tab-cadastro')">
+            <i class="fas fa-user-plus"></i> Novo Cadastro
+        </button>
+    </div>
+
+    <div id="tab-lista" class="tab-content active">
+        <h1 class="titulo">Ajudantes Cadastrados</h1>
+
+        <div class="table-container">
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>Nome</th>
+                        <th>Documento</th>
+                        <th>Telefone</th>
+                        <th>Status</th>
+                        <th class="col-acoes">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ajudante in ajudantes %}
+                    <tr>
+                        <td>{{ ajudante.nome }}</td>
+                        <td>{{ ajudante.documento or '—' }}</td>
+                        <td>{{ ajudante.telefone or '—' }}</td>
+                        <td>
+                            {% if ajudante.ativo %}
+                                <span class="badge badge-success">Ativo</span>
+                            {% else %}
+                                <span class="badge badge-secondary">Inativo</span>
+                            {% endif %}
+                        </td>
+                        <td class="acoes">
+                            <button type="button"
+                                    class="btn-action edit"
+                                    title="Editar"
+                                    data-id="{{ ajudante.id }}"
+                                    data-nome="{{ ajudante.nome }}"
+                                    data-telefone="{{ ajudante.telefone or '' }}"
+                                    data-documento="{{ ajudante.documento or '' }}"
+                                    onclick="carregarAjudanteParaEdicao(this)">
+                                <i class="fas fa-edit"></i>
+                            </button>
+
+                            <form action="{{ url_for('ajudante.excluir', ajudante_id=ajudante.id) }}"
+                                  method="POST"
+                                  class="form-inline"
+                                  onsubmit="return confirm('Deseja realmente excluir este ajudante?');">
+                                <button type="submit" class="btn-action delete" title="Excluir">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5" class="empty-message">
+                            Nenhum ajudante cadastrado no sistema.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="tab-cadastro" class="tab-content">
+        <h1 class="titulo" id="titulo-form">Cadastro de Ajudante</h1>
+
+        <form class="form-usuario"
+              action="{{ url_for('ajudante.cadastrar') }}"
+              method="POST"
+              id="form-ajudante"
+              onsubmit="return validarFormularioAjudante(event)">
+
+            <input type="hidden" id="txt_id" name="id" value="">
+
+            <div class="campo-group">
+                <label for="txt_nome">Nome Completo</label>
+                <input type="text" id="txt_nome" name="nome"
+                       placeholder="Digite o nome completo do ajudante"
+                       maxlength="150"
+                       required>
+            </div>
+
+            <div class="campo-group">
+                <label for="txt_telefone">
+                    Telefone
+                    <span class="label-hint">(DDD + 8 ou 9 dígitos)</span>
+                </label>
+                <input type="text"
+                       id="txt_telefone"
+                       name="telefone"
+                       placeholder="(00) 00000-0000"
+                       maxlength="15"
+                       inputmode="numeric"
+                       autocomplete="off">
+                <small class="campo-erro" id="erro-telefone"></small>
+            </div>
+
+            <div class="campo-group">
+                <label for="txt_documento">
+                    Documento (CPF)
+                    <span class="label-hint">(11 dígitos)</span>
+                </label>
+                <input type="text"
+                       id="txt_documento"
+                       name="documento"
+                       placeholder="CPF"
+                       maxlength="14"
+                       inputmode="numeric"
+                       autocomplete="off">
+                <small class="campo-erro" id="erro-documento"></small>
+            </div>
+
+            <div class="form-botoes">
+                <button type="submit" class="btn-salvar" id="btn-submit">
+                    Salvar Ajudante
+                </button>
+                <button type="button" class="btn-cancelar d-none"
+                        id="btn-cancelar" onclick="limparFormularioAjudante()">
+                    Cancelar Edição
+                </button>
+            </div>
+        </form>
+    </div>
+
+</main>
+
+<script src="{{ url_for('static', filename='javascript/csrf.js') }}"></script>
+
+<script src="{{ url_for('static', filename='javascript/cadastro_ajudante.js') }}"></script>
+</body>
+</html>

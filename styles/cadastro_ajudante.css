@@ -1,0 +1,23 @@
+
+
+.container-frame .titulo { margin-bottom: 20px; }
+
+/* Documento e telefone sem quebra de linha */
+.custom-table td[data-label="Documento"],
+.custom-table td[data-label="Telefone"] {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+/* =============================================================
+   RESPONSIVIDADE (celular): linhas em formato de cartão
+   ============================================================= */
+@media (max-width: 768px) {
+    .container-frame .titulo { font-size: 1.3rem; }
+
+    /* rótulo e valor alinhados à esquerda, em colunas */
+    .custom-table tbody td {
+        text-align: left;
+        overflow-wrap: anywhere;
+    }
+}

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="color-scheme" content="dark">
+    <style>html,body{background:#0a0f1a;margin:0}</style>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>Empresa Exemplo - Painel</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+          crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles/tokens.css') }}">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles/principal.css') }}">
+
+    <style>
+        .form-sair { margin: auto 0 0; padding-top: 12px; }
+        .menu-btn-sair { width: 100%; }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+
+        <aside class="menu-frame">
+            <div class="brand-logo">
+                <h2>Empresa <span>Exemplo</span></h2>
+            </div>
+
+            <nav class="menu-nav">
+                <button class="menu-btn active"
+                        data-url="{{ url_for('cliente.cadastrar') }}" onclick="mudarTela(this.dataset.url, this)">
+                    <i class="fa-solid fa-user-plus"></i>
+                    <span>Cadastrar Cliente</span>
+                </button>
+
+                <button class="menu-btn"
+                        data-url="{{ url_for('servico.cadastrar') }}" onclick="mudarTela(this.dataset.url, this)">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    <span>Cadastrar Serviço</span>
+                </button>
+
+                <button class="menu-btn"
+                        data-url="{{ url_for('orcamento.novo') }}" onclick="mudarTela(this.dataset.url, this)">
+                    <i class="fa-solid fa-file-invoice-dollar"></i>
+                    <span>Novo Orçamento</span>
+                </button>
+
+                <button class="menu-btn"
+                    data-url="{{ url_for('caixa.index') }}" onclick="mudarTela(this.dataset.url, this)">
+                    <i class="fa-solid fa-cash-register"></i>
+                    <span>Caixa</span>
+                </button>
+
+                <button class="menu-btn" data-url="{{ url_for('contrato.cadastrar') }}" onclick="mudarTela(this.dataset.url, this)">
+                    <i class="fa-solid fa-list-check"></i>
+                    <span>Cadastro de Contrato</span>
+                </button>
+
+                <button class="menu-btn" data-url="{{ url_for('agendamento.index') }}" onclick="mudarTela(this.dataset.url, this)">
+                    <i class="fa-solid fa-calendar-days"></i>
+                    <span>Agendamentos</span>
+                </button>
+
+                <button class="menu-btn" data-url="{{ url_for('dashboard.index') }}" onclick="mudarTela(this.dataset.url, this)">
+                    <i class="fa-solid fa-chart-line"></i>
+                    <span>Dashboard</span>
+                </button>
+
+                <button class="menu-btn" data-url="{{ url_for('ajudante.cadastrar') }}" onclick="mudarTela(this.dataset.url, this)">
+                    <i class="fa-solid fa-hands-helping"></i>
+                    <span>Ajudante</span>
+                </button>
+            </nav>
+
+            <form method="post" action="{{ url_for('logout') }}" class="form-sair">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="menu-btn menu-btn-sair">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>Sair</span>
+                </button>
+            </form>
+        </aside>
+
+        <main class="content-frame">
+            <iframe id="painel-conteudo" title="Conteúdo do painel" src="{{ url_for('cliente.cadastrar') }}"></iframe>
+        </main>
+    </div>
+
+    <script>
+        const frame = document.getElementById('painel-conteudo');
+        const botoesMenu = Array.from(document.querySelectorAll('.menu-btn[data-url]'));
+        let fallback = null;
+
+        function mostrarFrame() {
+            clearTimeout(fallback);
+            frame.classList.add('pronto');
+        }
+
+        function esconderFrame() {
+            frame.classList.remove('pronto');
+
+            clearTimeout(fallback);
+            fallback = setTimeout(mostrarFrame, 4000);
+        }
+
+        function ativarBotao(botao) {
+            botoesMenu.forEach(b => b.classList.toggle('active', b === botao));
+        }
+
+        function caminhoDe(url) {
+            return new URL(url, window.location.origin).pathname;
+        }
+
+        function sincronizarMenu() {
+            let atual;
+            try {
+                atual = frame.contentWindow.location.pathname;
+            } catch (e) { return; }
+
+            let alvo = botoesMenu.find(b => caminhoDe(b.dataset.url) === atual);
+
+            if (!alvo) {
+                alvo = botoesMenu
+                    .filter(b => atual.startsWith(caminhoDe(b.dataset.url).replace(/\/$/, '') + '/'))
+                    .sort((a, b) => caminhoDe(b.dataset.url).length - caminhoDe(a.dataset.url).length)[0];
+            }
+
+            if (alvo) ativarBotao(alvo);
+        }
+
+        frame.addEventListener('load', () => {
+            mostrarFrame();
+            sincronizarMenu();
+            try {
+                frame.contentWindow.addEventListener('beforeunload', esconderFrame);
+            } catch (e) {  }
+        });
+
+        function mudarTela(caminhoHtml, botao) {
+            ativarBotao(botao);
+            esconderFrame();
+            frame.src = caminhoHtml;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,172 @@
+
+.app-container {
+    display: flex;
+    min-height: 100vh;
+    background: var(--bg-main);
+}
+
+/* ---------- Sidebar ---------- */
+.menu-frame {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    gap: var(--space-lg);
+    width: var(--sidebar-width);
+    height: 100vh;
+    padding: var(--space-lg) var(--space-md);
+    overflow-y: auto;
+    background: var(--bg-elevated);
+    border-right: 1px solid var(--border-color);
+}
+
+.brand-logo {
+    padding-bottom: var(--space-md);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.brand-logo h2 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+    color: var(--text-strong);
+}
+
+.brand-logo h2 span { color: var(--primary-text); font-weight: 400; }
+
+.menu-nav {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: var(--space-xs);
+}
+
+/* Item de menu — mesma linguagem das abas: fundo e borda rosa quando ativo */
+.menu-btn {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    width: 100%;
+    padding: 12px 14px;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    color: var(--text-muted);
+    font-size: 0.92rem;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+    transition: var(--transition-fast);
+}
+
+.menu-btn i {
+    width: 20px;
+    font-size: 1rem;
+    text-align: center;
+    transition: var(--transition-fast);
+}
+
+.menu-btn:hover { background: var(--bg-hover); color: var(--text-main); }
+
+.menu-btn.active {
+    background: var(--primary-light);
+    color: var(--primary-text);
+    border-color: var(--border-primary);
+}
+
+.menu-btn.active i { color: var(--primary-text); }
+
+.menu-btn.active::before {
+    content: '';
+    position: absolute;
+    left: -15px;
+    top: 50%;
+    width: 3px;
+    height: 60%;
+    transform: translateY(-50%);
+    background: var(--primary-color);
+    border-radius: var(--radius-pill);
+    box-shadow: var(--shadow-glow);
+}
+
+/* ---------- Conteúdo (iframe) ---------- */
+.content-frame {
+    flex: 1;
+    padding: var(--space-lg);
+    overflow: hidden;
+    background: var(--bg-main);
+}
+
+.content-frame iframe {
+    display: block;
+    width: 100%;
+    height: calc(100vh - var(--space-lg) * 2);
+    border: 1px solid var(--border-color);
+    border-radius: var(--content-radius);
+    background: var(--bg-main);
+    box-shadow: var(--shadow-main);
+
+    /* Esconde o iframe enquanto a nova tela carrega (evita o "piscar") */
+    opacity: 0;
+    transition: opacity 0.18s ease;
+}
+
+.content-frame iframe.pronto { opacity: 1; }
+
+/* ---------- Responsivo ---------- */
+@media (max-width: 900px) {
+    .app-container { flex-direction: column; }
+
+    .menu-frame {
+        position: static;
+        flex-direction: row;
+        align-items: center;
+        gap: var(--space-md);
+        width: 100%;
+        height: auto;
+        padding: var(--space-md);
+        overflow-x: auto;
+    }
+
+    .brand-logo {
+        flex-shrink: 0;
+        padding: 0 var(--space-md) 0 0;
+        border-bottom: none;
+        border-right: 1px solid var(--border-color);
+    }
+
+    .menu-nav { flex-direction: row; gap: var(--space-xs); }
+    .menu-btn { padding: 10px 14px; white-space: nowrap; }
+    .menu-btn.active::before { display: none; }
+
+    .content-frame { padding: var(--space-md); }
+    .content-frame iframe { height: calc(100vh - 180px); }
+}
+
+/* ---------- Ajustes finos de responsividade ---------- */
+@media (max-width: 900px) {
+    .menu-frame { scrollbar-width: none; }
+    .menu-frame::-webkit-scrollbar { display: none; }
+
+    /* dvh acompanha a barra do navegador no celular */
+    .content-frame iframe { height: calc(100vh - 140px); height: calc(100dvh - 140px); }
+}
+
+@media (max-width: 600px) {
+    .menu-frame { gap: 10px; padding: 10px 12px; }
+
+    .brand-logo { padding-right: 10px; }
+    .brand-logo h2 { font-size: 0.95rem; white-space: nowrap; }
+
+    .menu-btn { gap: 8px; padding: 9px 12px; font-size: 0.85rem; }
+    .menu-btn i { width: 16px; font-size: 0.9rem; }
+
+    .content-frame { padding: 8px; }
+    .content-frame iframe {
+        height: calc(100vh - 100px);
+        height: calc(100dvh - 100px);
+        border-radius: var(--radius-md);
+    }
+}

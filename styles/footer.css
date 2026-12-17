@@ -1,0 +1,87 @@
+
+
+#footer {
+    width: 100%;
+    padding: 50px 8% 24px;
+    background: #2e1065;
+    color: #ffffff;
+    text-align: center;
+}
+
+.footer-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+}
+
+.footer-content h3 {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.footer-content h3 span {
+    color: #f0067f;
+}
+
+.footer-content p {
+    color: #e2d5f1;
+    font-size: 1rem;
+}
+
+/* Contatos: ícone + texto */
+.footer-contacts {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 16px;
+    margin-top: 6px;
+}
+
+.footer-contact {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 20px;
+    background-color: #ffffff;
+    border-radius: 12px;
+    font-size: 1rem;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.15);
+    transition: all .3s ease;
+}
+
+.footer-contact i {
+    font-size: 1.4rem;
+}
+
+.footer-contact.whatsapp,
+.footer-contact.whatsapp i { color: #16a34a; }
+
+.footer-contact.instagram,
+.footer-contact.instagram i { color: #ef246b; }
+
+.footer-contact:hover {
+    transform: translateY(-2px);
+    box-shadow: 0px 6px 16px rgba(0, 0, 0, 0.25);
+}
+
+.footer-copy {
+    margin-top: 36px;
+    padding-top: 20px;
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+    font-size: 0.85rem;
+    color: #c9b6e0;
+}
+
+@media (max-width: 480px) {
+    #footer {
+        padding: 40px 6% 20px;
+    }
+
+    .footer-content h3 {
+        font-size: 1.5rem;
+    }
+}

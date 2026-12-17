@@ -1,0 +1,418 @@
+
+
+.pagina-agendamento { max-width: 1500px; }
+
+/* ---------- Legenda ---------- */
+.legenda { display: flex; gap: 18px; font-size: 0.85rem; color: var(--text-muted); }
+.legenda-item { display: inline-flex; align-items: center; gap: 6px; }
+
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
+.dot-evento { background: var(--primary-color); box-shadow: 0 0 6px var(--primary-glow); }
+.dot-hoje   { background: var(--info-color);    box-shadow: 0 0 6px rgba(var(--info-rgb), 0.5); }
+
+/* ---------- Layout ---------- */
+.agenda-layout {
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    gap: 20px;
+    align-items: start;
+}
+
+@media (max-width: 1000px) { .agenda-layout { grid-template-columns: 1fr; } }
+
+/* =============================================================
+   CALENDÁRIO
+   ============================================================= */
+.agenda-calendario {
+    padding: 20px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-main);
+}
+
+.calendario-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+}
+
+.cal-titulo {
+    font-size: 1.35rem;
+    font-weight: 600;
+    text-transform: capitalize;
+    color: var(--text-strong);
+}
+
+.cal-acoes { display: flex; align-items: center; gap: 8px; }
+
+.cal-nav,
+.cal-hoje {
+    height: 38px;
+    background: var(--bg-muted);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: var(--transition-fast);
+}
+
+.cal-nav {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    font-size: 0.9rem;
+}
+
+.cal-hoje { padding: 0 16px; font-size: 0.85rem; font-weight: 600; }
+
+.cal-nav:hover,
+.cal-hoje:hover {
+    background: var(--primary-light);
+    border-color: var(--border-primary);
+    color: var(--primary-text);
+}
+
+/* ---------- Grade ---------- */
+.cal-semana,
+.cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 8px;
+}
+
+.cal-semana { margin-bottom: 8px; }
+
+.cal-semana span {
+    padding: 8px 0;
+    text-align: center;
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--text-muted);
+}
+
+.dia {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-height: 96px;
+    padding: 8px 10px;
+    overflow: hidden;
+    background: var(--bg-muted);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    user-select: none;
+    transition: var(--transition-fast);
+}
+
+.dia:hover { background: var(--bg-hover); border-color: var(--border-strong); }
+
+.dia.fora-mes { opacity: 0.25; cursor: default; }
+.dia.fora-mes:hover { background: var(--bg-muted); border-color: var(--border-color); }
+
+.dia.hoje { border-color: var(--info-color); background: var(--info-light); }
+.dia.hoje .dia-numero { color: var(--info-color); font-weight: 700; }
+
+/* Dia com evento */
+.dia.tem-evento {
+    background: var(--primary-light);
+    border-color: var(--border-primary);
+}
+.dia.tem-evento:hover { background: rgba(var(--primary-rgb), 0.22); border-color: var(--primary-color); }
+
+.dia.tem-evento[data-status-todos="CONCLUIDO"] {
+    background: var(--success-light);
+    border-color: rgba(var(--success-rgb), 0.5);
+}
+
+.dia.selecionado {
+    background: rgba(var(--primary-rgb), 0.28) !important;
+    border-color: var(--primary-color) !important;
+    box-shadow: 0 0 0 2px var(--primary-light), var(--shadow-glow) !important;
+}
+
+.dia-numero {
+    flex-shrink: 0;
+    font-size: 0.92rem;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--text-main);
+}
+
+.dia-eventos {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 3px;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.dia-evento-mini {
+    --ev: var(--primary-color);
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    padding: 3px 6px;
+    overflow: hidden;
+    line-height: 1.15;
+    background: color-mix(in srgb, var(--ev) 18%, transparent);
+    border-left: 2px solid var(--ev);
+    border-radius: 3px;
+}
+
+.dia-evento-mini[data-status="CONCLUIDO"] { --ev: var(--success-color); }
+.dia-evento-mini[data-status="PENDENTE"]  { --ev: var(--warning-color); }
+
+.dia-evento-titulo,
+.dia-evento-local {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.dia-evento-titulo { font-size: 0.68rem; font-weight: 600; color: var(--text-strong); }
+
+.dia-evento-local {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 0.6rem;
+    color: var(--text-muted);
+}
+
+.dia-evento-local i { font-size: 0.55rem; }
+
+.dia-evento-mais {
+    margin-top: 2px;
+    padding-right: 2px;
+    text-align: right;
+    font-size: 0.62rem;
+    font-weight: 600;
+    color: var(--primary-text);
+}
+
+/* =============================================================
+   PAINEL LATERAL
+   ============================================================= */
+.agenda-painel {
+    position: sticky;
+    top: 20px;
+    height: 78vh;
+    padding: 20px;
+    overflow-y: auto;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-main);
+}
+
+.painel-vazio { padding: 60px 10px; text-align: center; color: var(--text-muted); }
+
+.painel-vazio i {
+    display: block;
+    margin-bottom: 14px;
+    font-size: 2.2rem;
+    opacity: 0.4;
+    color: var(--primary-text);
+}
+
+.painel-vazio p { margin: 0; font-size: 0.9rem; line-height: 1.5; }
+
+.painel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 14px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border-strong);
+}
+
+.painel-data-semana {
+    display: block;
+    margin-bottom: 2px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--primary-text);
+}
+
+.painel-data { margin: 0; font-size: 1.15rem; font-weight: 600; color: var(--text-strong); }
+
+.painel-close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    background: var(--bg-muted);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: var(--transition-fast);
+}
+
+.painel-close:hover { color: var(--danger-color); border-color: var(--danger-color); background: var(--danger-light); }
+
+.painel-lista { display: flex; flex-direction: column; gap: 14px; }
+
+/* ---------- Cartão de evento ---------- */
+.painel-evento {
+    --ev: var(--primary-color);
+    padding: 14px 16px;
+    background: var(--bg-muted);
+    border: 1px solid var(--border-color);
+    border-left: 3px solid var(--ev);
+    border-radius: var(--radius-md);
+    transition: var(--transition-fast);
+}
+
+.painel-evento:hover { background: var(--bg-hover); border-color: var(--border-strong); border-left-color: var(--ev); }
+
+.painel-evento[data-status="CONCLUIDO"] { --ev: var(--success-color); }
+.painel-evento[data-status="PENDENTE"]  { --ev: var(--warning-color); }
+
+.painel-evento-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.painel-evento-header h3 { margin: 0; font-size: 1rem; line-height: 1.3; }
+
+.painel-evento-badge {
+    flex-shrink: 0;
+    padding: 4px 10px;
+    border-radius: var(--radius-pill);
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+}
+
+.badge-pendente  { background: var(--warning-light); color: var(--warning-color); }
+.badge-concluido { background: var(--success-light); color: var(--success-color); }
+.badge-inativo   { background: rgba(148, 163, 184, 0.15); color: var(--text-muted); }
+
+.painel-evento-info {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 10px;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+.painel-evento-info span { display: flex; align-items: flex-start; gap: 8px; line-height: 1.4; }
+.painel-evento-info i { flex-shrink: 0; width: 14px; margin-top: 3px; color: var(--primary-text); }
+
+.painel-evento-notas {
+    max-height: 140px;
+    margin-bottom: 10px;
+    padding: 10px 12px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    line-height: 1.5;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    background: var(--bg-surface);
+    border-radius: var(--radius-sm);
+}
+
+.painel-evento-notas strong {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: var(--primary-text);
+}
+
+.painel-evento-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    background: var(--primary-light);
+    border-radius: var(--radius-sm);
+    color: var(--primary-text);
+    font-size: 0.82rem;
+    font-weight: 500;
+    transition: var(--transition-fast);
+}
+
+.painel-evento-link:hover { background: rgba(var(--primary-rgb), 0.28); color: var(--text-strong); }
+
+/* =============================================================
+   RESPONSIVIDADE
+   ============================================================= */
+@media (max-width: 1000px) {
+    /* painel do dia vira bloco normal abaixo do calendário */
+    .agenda-painel {
+        position: static;
+        height: auto;
+        overflow: visible;
+    }
+}
+
+@media (max-width: 700px) {
+    .pagina-header { flex-direction: column; align-items: flex-start; }
+    .legenda { flex-wrap: wrap; gap: 8px 14px; font-size: 0.78rem; }
+
+    .agenda-calendario { padding: 12px; }
+    .calendario-header { flex-wrap: wrap; gap: 10px; }
+    .cal-titulo { font-size: 1.1rem; }
+    .cal-nav, .cal-hoje { height: 34px; }
+    .cal-nav { width: 34px; }
+    .cal-hoje { padding: 0 12px; }
+
+    .cal-semana, .cal-grid { gap: 3px; }
+    .cal-semana span { padding: 6px 0; font-size: 0.6rem; letter-spacing: 0; }
+
+    /* dia compacto: número + bolinhas coloridas no lugar dos textos */
+    .dia {
+        align-items: center;
+        gap: 4px;
+        min-height: 54px;
+        padding: 5px 3px;
+        border-radius: var(--radius-sm);
+    }
+
+    .dia-numero { font-size: 0.8rem; }
+
+    .dia-eventos {
+        flex: 0 0 auto;
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 3px;
+    }
+
+    .dia-evento-mini {
+        width: 6px;
+        height: 6px;
+        padding: 0;
+        border-left: none;
+        border-radius: 50%;
+        background: var(--ev);
+    }
+    .dia-evento-mini > * { display: none; }
+
+    .dia-evento-mais { margin: 0; padding: 0; text-align: center; font-size: 0.55rem; }
+
+    .agenda-painel { padding: 14px; }
+    .painel-data { font-size: 1rem; }
+}

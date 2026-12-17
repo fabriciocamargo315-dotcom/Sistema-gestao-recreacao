@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Contrato — {{ cliente.nome }}</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 15mm 15mm 25mm 15mm;
+            @bottom-center {
+                content: "Página " counter(page) " de " counter(pages);
+                font-size: 9pt;
+                color: #888;
+            }
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Times New Roman', 'Georgia', serif;
+            font-size: 11pt;
+            line-height: 1.55;
+            color: #1a1a1a;
+            margin: 0;
+            padding: 0;
+            text-align: justify;
+        }
+
+        table.layout {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        table.layout > thead { display: table-header-group; }
+        table.layout > tbody > tr > td,
+        table.layout > thead > tr > td {
+            padding: 0;
+            border: none;
+            background: none;
+        }
+
+        .cabecalho {
+            border-bottom: 2px solid #2563eb;
+            padding-bottom: 8px;
+            margin-bottom: 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .cabecalho .logo {
+            height: 20mm;
+            width: auto;
+            max-width: 60mm;
+            object-fit: contain;
+            display: block;
+        }
+        .cabecalho .meta {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            font-size: 9pt;
+            color: #666;
+            font-weight: bold;
+            text-align: right;
+        }
+
+        h1.titulo {
+            text-align: center;
+            font-size: 14pt;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin: 0 0 6px 0;
+        }
+
+        .subtitulo {
+            text-align: center;
+            font-size: 10pt;
+            color: #666;
+            margin-bottom: 24px;
+            font-style: italic;
+        }
+
+        .qualificacao { margin-bottom: 14px; }
+        .qualificacao strong { color: #2563eb; }
+
+        .campo-destaque {
+            background: #eff6ff;
+            border-left: 3px solid #2563eb;
+            padding: 8px 12px;
+            margin: 10px 0 16px 0;
+            font-size: 10pt;
+        }
+
+        h2.secao {
+            font-size: 11pt;
+            text-transform: uppercase;
+            color: #2563eb;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 3px;
+            margin: 20px 0 10px 0;
+            page-break-after: avoid;
+        }
+
+        table.servicos {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 10px 0 14px 0;
+            font-size: 9.5pt;
+            text-align: left;
+        }
+
+        table.servicos th {
+            background: #2563eb;
+            color: #fff;
+            padding: 7px 6px;
+            text-align: left;
+            font-size: 8.5pt;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        table.servicos td {
+            padding: 6px;
+            border-bottom: 1px solid #e5e5e5;
+            vertical-align: top;
+        }
+
+        table.servicos tbody tr:nth-child(even) td { background: #fafafa; }
+
+        table.servicos td.num,
+        table.servicos th.num {
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        table.servicos tr { page-break-inside: avoid; }
+
+        table.servicos tr.total td {
+            background: #dbeafe;
+            font-weight: 700;
+            font-size: 11pt;
+            border-top: 2px solid #2563eb;
+            border-bottom: none;
+        }
+
+        .clausula {
+            margin-bottom: 10px;
+            page-break-inside: avoid;
+        }
+        .clausula .numero { font-weight: 700; color: #2563eb; }
+
+        .pagamento {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            padding: 12px 14px;
+            margin: 16px 0;
+            border-radius: 4px;
+            page-break-inside: avoid;
+        }
+        .pagamento strong { color: #1e40af; }
+
+        .local-data {
+            text-align: right;
+            margin-top: 30px;
+            font-size: 10pt;
+        }
+
+        .nota-assinatura {
+            text-align: center;
+            font-size: 9.5pt;
+            color: #666;
+            margin-top: 40px;
+            margin-bottom: 20px;
+            font-style: italic;
+        }
+
+        .rodape {
+            margin-top: 30px;
+            padding-top: 8px;
+            border-top: 1px solid #ddd;
+            font-size: 8pt;
+            color: #888;
+            text-align: center;
+        }
+
+        .toolbar {
+            position: fixed;
+            top: 15px;
+            left: 15px;
+            display: flex;
+            gap: 8px;
+            z-index: 9999;
+        }
+        .toolbar button {
+            background: #2563eb;
+            color: #fff;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        .toolbar button.secundario { background: #6c757d; }
+        @media print { .toolbar { display: none !important; } }
+    </style>
+</head>
+<body>
+
+{% set vt = (valor_total if valor_total is defined and valor_total is not none else orcamento.valorTotal|float) %}
+{% set vs = (valor_sinal if valor_sinal is defined and valor_sinal is not none else (orcamento.valorTotal|float * 0.3)) %}
+
+<div class="toolbar" id="toolbar-contrato">
+    <button type="button" onclick="window.print()">Imprimir PDF</button>
+    <button type="button" class="secundario" onclick="window.close()">✕ Fechar</button>
+</div>
+
+<table class="layout">
+    <thead>
+        <tr>
+            <td>
+                <div class="cabecalho">
+                    <div class="meta">Contrato Nº {{ "%04d"|format(orcamento.id) }}</div>
+                </div>
+            </td>
+        </tr>
+    </thead>
+
+    <tbody>
+    <tr>
+    <td>
+
+<main class="conteudo">
+    <h1 class="titulo">Contrato de Prestação de Serviços de Recreação Infantil</h1>
+    <p class="subtitulo">
+        Instrumento particular de prestação de serviços que entre si celebram as partes abaixo qualificadas.
+    </p>
+
+    <div class="qualificacao">
+        <p>
+            <strong>CONTRATANTE:</strong>
+            <strong>{{ cliente.nome }}</strong>,
+            portador(a) do documento {{ cliente.documento }},
+            {% if cliente.telefone %}telefone {{ cliente.telefone }},{% endif %}
+            {% if cliente.email %}e-mail {{ cliente.email }},{% endif %}
+            doravante denominado(a) simplesmente <strong>CONTRATANTE</strong>.
+        </p>
+    </div>
+
+    <div class="qualificacao">
+        <p>
+            <strong>CONTRATADA:</strong>
+            <strong>Empresa Exemplo - Responsável Fictício</strong>,
+            inscrita no CNPJ sob o nº 00.000.000/0000-00,
+            com sede na Rua Exemplo, 000, CEP 00000-000, na Cidade Exemplo - UF,
+            telefone (00) 00000-0000, e-mail contato@example.com,
+            doravante denominada simplesmente <strong>CONTRATADA</strong>.
+        </p>
+    </div>
+
+    <p>
+        As partes acima identificadas têm, entre si, justo e acertado o presente
+        <strong>Contrato de Prestação de Serviços de Recreação Infantil</strong>,
+        que se regerá pelas cláusulas e condições seguintes.
+    </p>
+
+    <h2 class="secao">1. Do Objeto e do Evento</h2>
+
+    <p>
+        O presente instrumento tem como objeto a prestação de serviços de recreação infantil
+        para o evento <strong>"{{ orcamento.eventoTitulo or '—' }}"</strong>,
+        conforme os dados abaixo:
+    </p>
+
+    <div class="campo-destaque">
+        <strong>Local do evento:</strong> {{ orcamento.eventoLocal or '—' }}<br>
+        <strong>Data:</strong> {{ orcamento.dataEvento.strftime('%d/%m/%Y') if orcamento.dataEvento else '—' }}<br>
+        <strong>Horário:</strong>
+        {% if orcamento.horarioInicio and orcamento.horarioFim %}
+            das {{ orcamento.horarioInicio.strftime('%H:%M') }} às {{ orcamento.horarioFim.strftime('%H:%M') }}
+            {% if orcamento.duracaoHorasTotal %}(duração prevista de {{ orcamento.duracaoHorasTotal }} hora(s)){% endif %}
+        {% else %}
+            —
+        {% endif %}
+        {% if orcamento.observacoesLogistica %}
+        <br><strong>Observações logísticas:</strong> {{ orcamento.observacoesLogistica }}
+        {% endif %}
+    </div>
+
+    <h2 class="secao">2. Dos Serviços Contratados</h2>
+
+    {% if orcamento.tipoOrcamento|upper == 'PERSONALIZADO' %}
+        <div class="campo-destaque">
+            <strong>Serviço Personalizado:</strong><br>
+            {{ orcamento.observacoesLogistica or '—' }}
+        </div>
+        <table class="servicos">
+            <thead>
+                <tr>
+                    <th>Descrição</th>
+                    <th class="num" style="width: 22%;">Valor</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Serviço personalizado conforme descrito acima</td>
+                    <td class="num">R$ {{ "%.2f"|format((vt|float) - (orcamento.valorDeslocamento|float))|replace('.', ',') }}</td>
+                </tr>
+                <tr>
+                    <td>Taxa de Deslocamento ({{ orcamento.distanciaKm or 0 }} km)</td>
+                    <td class="num">R$ {{ "%.2f"|format(orcamento.valorDeslocamento or 0)|replace('.', ',') }}</td>
+                </tr>
+                <tr class="total">
+                    <td class="num">VALOR TOTAL</td>
+                    <td class="num">R$ {{ "%.2f"|format(vt)|replace('.', ',') }}</td>
+                </tr>
+            </tbody>
+        </table>
+    {% else %}
+        <table class="servicos">
+            <thead>
+                <tr>
+                    <th style="width: 24%;">Serviço</th>
+                    <th style="width: 22%;">Variação</th>
+                    <th class="num" style="width: 14%;">Qtd / Hora</th>
+                    <th class="num" style="width: 12%;">Horas Total</th>
+                    <th class="num" style="width: 14%;">Unitário</th>
+                    <th class="num" style="width: 14%;">Subtotal</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in itens %}
+                <tr>
+                    <td>{{ item.servico.nome }}</td>
+                    <td>{{ item.descricaoCustomizada or (item.precoServico.descricaoVariacao if item.precoServico else '—') }}</td>
+
+                    <td class="num">
+                        {{ item.quantidade }}
+                        {% if item.servico.tipoCobranca == 'POR_HORA' %}
+                            h
+                        {% elif item.servico.tipoCobranca == 'POR_CRIANCA' %}
+                            criança{{ 's' if item.quantidade > 1 else '' }}
+                        {% elif item.servico.tipoCobranca == 'POR_UNIDADE' %}
+                            un.
+                        {% elif item.servico.tipoCobranca == 'PACOTE' %}
+                            pct{{ 's' if item.quantidade > 1 else '' }}
+                        {% endif %}
+                    </td>
+
+                    <td class="num">
+                        {% set horas_unitarias = item.horasCustomizadas if item.horasCustomizadas is not none else (item.precoServico.horasDuracao if item.precoServico and item.precoServico.horasDuracao else 0) %}
+                        {% if horas_unitarias > 0 %}
+                            {{ horas_unitarias * item.quantidade }}h
+                        {% else %}
+                            —
+                        {% endif %}
+                    </td>
+
+                    <td class="num">R$ {{ "%.2f"|format(item.valorUnitario)|replace('.', ',') }}</td>
+                    <td class="num">R$ {{ "%.2f"|format(item.valorSubtotal)|replace('.', ',') }}</td>
+                </tr>
+                {% endfor %}
+
+                <tr>
+                    <td colspan="2">Taxa de Deslocamento</td>
+                    <td class="num">{{ orcamento.distanciaKm or 0 }} km</td>
+                    <td class="num">—</td>
+                    <td class="num">R$ {{ "%.2f"|format(orcamento.valorPorKm or 1.00)|replace('.', ',') }}</td>
+                    <td class="num">R$ {{ "%.2f"|format(orcamento.valorDeslocamento or 0)|replace('.', ',') }}</td>
+                </tr>
+
+                <tr class="total">
+                    <td colspan="5" class="num">VALOR TOTAL</td>
+                    <td class="num">R$ {{ "%.2f"|format(vt)|replace('.', ',') }}</td>
+                </tr>
+            </tbody>
+        </table>
+    {% endif %}
+
+    <h2 class="secao">3. Do Pagamento</h2>
+
+    <div class="pagamento">
+        <p>
+            O presente serviço será remunerado pelo valor total de
+            <strong>R$ {{ "%.2f"|format(vt)|replace('.', ',') }}</strong>,
+            devendo ser pago no ato da assinatura deste contrato o valor de
+            <strong>R$ {{ "%.2f"|format(vs)|replace('.', ',') }}</strong>
+            (a título de sinal).
+        </p>
+        <p>
+            O restante deverá ser pago antes da data do evento.
+        </p>
+    </div>
+
+    <h2 class="secao">4. Das Cláusulas Contratuais</h2>
+
+    <div class="clausula">
+        <span class="numero">4.1.</span> O CONTRATANTE e a CONTRATADA comprometem-se a respeitar os horários combinados.
+    </div>
+
+    <div class="clausula">
+        <span class="numero">4.2.</span> O CONTRATANTE deverá disponibilizar local adequado e a estrutura necessária para as atividades.
+    </div>
+
+    <div class="clausula">
+        <span class="numero">4.3.</span> Alterações de data, horário ou duração dependem de acordo prévio entre as partes.
+    </div>
+
+    <div class="clausula">
+        <span class="numero">4.4.</span> Em caso de cancelamento, a devolução do sinal seguirá as condições acordadas entre as partes.
+    </div>
+
+    <div class="clausula">
+        <span class="numero">4.5.</span> O uso de imagens do evento depende de autorização e deve respeitar a legislação de proteção de dados.
+    </div>
+
+    <h2 class="secao">5. Das Disposições Gerais</h2>
+
+    <p>
+        Fica eleito o foro da Comarca de Cidade Exemplo - UF para dirimir dúvidas oriundas deste instrumento.
+    </p>
+
+    <p class="local-data">
+        Cidade Exemplo - UF, {{ hoje.strftime('%d/%m/%Y') }}.
+    </p>
+
+    <p class="nota-assinatura">
+        Documento demonstrativo, com dados fictícios e sem valor legal.
+    </p>
+
+    <div class="rodape">
+        Contrato Nº {{ "%04d"|format(orcamento.id) }} — Empresa Exemplo — Cidade Exemplo/UF<br>
+        Documento gerado eletronicamente em {{ hoje.strftime('%d/%m/%Y às %H:%M') }}.
+    </div>
+</main>
+
+    </td>
+    </tr>
+    </tbody>
+</table>
+
+<script>
+    (function () {
+        const params = new URLSearchParams(window.location.search);
+        const auto = params.get('auto') === '1';
+
+        if (auto) {
+            const toolbar = document.getElementById('toolbar-contrato');
+            if (toolbar) toolbar.style.display = 'none';
+
+            window.addEventListener('load', () => {
+                setTimeout(() => {
+                    window.focus();
+                    window.print();
+                }, 500);
+            });
+        }
+    })();
+</script>
+
+</body>
+</html>

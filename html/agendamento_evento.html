@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="color-scheme" content="dark">
+    <style>html,body{background:#0a0f1a;margin:0}</style>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agendamentos — Empresa Exemplo</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles/tokens.css') }}">
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles/agendamento_evento.css') }}">
+</head>
+<body>
+
+<main class="pagina-agendamento">
+
+    <header class="pagina-header">
+        <div>
+            <h1 class="titulo-pagina">
+                <i class="fa-solid fa-calendar-days"></i> Agendamentos
+            </h1>
+            <p class="subtitulo">
+                Calendário dos contratos congelados
+            </p>
+        </div>
+        <div class="legenda">
+            <span class="legenda-item">
+                <span class="dot dot-evento"></span> Evento agendado
+            </span>
+            <span class="legenda-item">
+                <span class="dot dot-hoje"></span> Hoje
+            </span>
+        </div>
+    </header>
+
+    <div class="agenda-layout">
+
+        <section class="agenda-calendario">
+            <header class="calendario-header">
+                <button type="button"
+                        class="cal-nav"
+                        onclick="mudarMes(-1)"
+                        title="Mês anterior">
+                    <i class="fa-solid fa-chevron-left"></i>
+                </button>
+
+                <div class="cal-titulo" id="cal-titulo">Outubro 2026</div>
+
+                <div class="cal-acoes">
+                    <button type="button"
+                            class="cal-hoje"
+                            onclick="irParaHoje()">
+                        Hoje
+                    </button>
+                    <button type="button"
+                            class="cal-nav"
+                            onclick="mudarMes(1)"
+                            title="Próximo mês">
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </button>
+                </div>
+            </header>
+
+            <div class="cal-semana">
+                <span>Dom</span>
+                <span>Seg</span>
+                <span>Ter</span>
+                <span>Qua</span>
+                <span>Qui</span>
+                <span>Sex</span>
+                <span>Sáb</span>
+            </div>
+
+            <div class="cal-grid" id="cal-grid">
+            </div>
+        </section>
+
+        <aside class="agenda-painel">
+            <div class="painel-vazio" id="painel-vazio">
+                <i class="fa-solid fa-hand-pointer"></i>
+                <p>Selecione um dia no calendário para ver os eventos.</p>
+            </div>
+
+            <div class="painel-conteudo d-none" id="painel-conteudo">
+                <header class="painel-header">
+                    <div>
+                        <span class="painel-data-semana" id="painel-dia-semana">Segunda</span>
+                        <h2 class="painel-data" id="painel-data">15 de Outubro de 2026</h2>
+                    </div>
+                    <button type="button"
+                            class="painel-close"
+                            onclick="limparSelecaoDia()"
+                            title="Fechar">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </header>
+
+                <div class="painel-lista" id="painel-lista">
+                </div>
+            </div>
+        </aside>
+
+    </div>
+
+</main>
+
+<script id="dados-agendamentos" type="application/json">
+{{ agendamentos|tojson }}
+</script>
+
+<script src="{{ url_for('static', filename='javascript/agendamento_evento.js') }}"></script>
+
+</body>
+</html>

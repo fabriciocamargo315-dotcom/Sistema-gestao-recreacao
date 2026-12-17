@@ -1,0 +1,50 @@
+
+
+.detalhe-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.detalhe-item { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+
+.detalhe-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-muted);
+}
+
+.detalhe-label i { color: var(--primary-text); }
+
+.detalhe-item strong { font-size: 1.02rem; color: var(--text-strong); }
+
+.detalhe-total { font-size: 1.4rem !important; color: var(--primary-text) !important; font-variant-numeric: tabular-nums; }
+
+.linha-total td {
+    padding: 16px 20px;
+    background: var(--primary-light);
+    border-top: 2px solid var(--primary-color);
+    border-bottom: none;
+}
+
+/* =============================================================
+   RESPONSIVIDADE
+   ============================================================= */
+@media (max-width: 768px) {
+    .table-container,
+    .card-flush { overflow-x: auto; }
+
+    .tabela-itens { min-width: 560px; }
+}
+
+@media (max-width: 600px) {
+    .detalhe-grid { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 14px; }
+    .detalhe-total { font-size: 1.2rem !important; }
+    .linha-total td { padding: 12px 14px; }
+}
